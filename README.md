@@ -276,7 +276,7 @@ chmod +x start_hoplias.sh
 ./start_hoplias.sh
 ```
 
-The GUI container is not part of that default start. `start_hoplias.sh` only starts services without a Compose profile. The tracked nginx config used by the full stack is still a local file (`config/nginx.conf`), which is gitignored. Use the GUI stack below to serve the interface.
+The GUI is not part of that stack. The tracked nginx config used by the full stack is still a local file (`config/nginx.conf`), which is gitignored. Use the GUI compose file below to serve the interface.
 
 ### GUI on a machine or on your own domain
 
@@ -286,7 +286,7 @@ The interface is the `hoplias-gui` image. This repository does not contain that 
 docker build -t hoplias-gui:local ../hoplias-gui
 ```
 
-Local browser (GUI on port 3001, API on port 8005):
+Start the API stack first (`./start_hoplias.sh`, or the dev/less compose). Then start the GUI. Local browser (GUI on port 3001, API on port 8005):
 
 ```bash
 # .env
@@ -315,15 +315,9 @@ ENV=production
 DESKTOP_MODE_AUTH=false
 ```
 
-`nginx-gui` listens on `${GUI_PROXY_PORT:-8080}` (and 8443 for TLS). Point DNS at the host. Create `config/letsencrypt` before the first start (`mkdir -p config/letsencrypt`). On a server, set `LETSENCRYPT_DIR=/etc/letsencrypt`. When that directory contains `live/${PUBLIC_DOMAIN}/fullchain.pem` and `privkey.pem`, the proxy also listens on 443. This virtual host serves only `/` (GUI) and `/api/` (API, prefix kept). It does not expose Portainer, Grafana, Graylog, RabbitMQ, or the Docker socket.
+`docker-compose.gui.yml` only runs `hoplias-gui` and `nginx-gui`. It joins the network from the other compose file (`hoplias_custom_network`, override with `HOPLIAS_NETWORK`) so the proxy can reach `hoplias-api-service`. `nginx-gui` listens on `${GUI_PROXY_PORT:-8080}` (and 8443 for TLS). Point DNS at the host. Create `config/letsencrypt` before the first start (`mkdir -p config/letsencrypt`). On a server, set `LETSENCRYPT_DIR=/etc/letsencrypt`. When that directory contains `live/${PUBLIC_DOMAIN}/fullchain.pem` and `privkey.pem`, the proxy also listens on 443. This virtual host serves only `/` (GUI) and `/api/` (API, prefix kept). It does not expose Portainer, Grafana, Graylog, RabbitMQ, or the Docker socket.
 
-To add the same GUI image to the full stack without switching compose files:
-
-```bash
-docker compose --profile gui up -d hoplias-gui
-```
-
-`APP_PLATFORM_HOST` is also the origin used in account emails. In `ENV=production` the API allows that origin plus `ALLOWED_IP_HOST` and the local GUI ports. The existing desktop clients stay allowed as well: `https://eloquent-monstera-5ebcf7.netlify.app`, any `https://*.netlify.app` origin, and localhost. `DESKTOP_MODE_AUTH` stays `false` on a server. The GUI compose file does not turn on API debug logging.
+`APP_PLATFORM_HOST` is also the origin used in account emails. In `ENV=production` the API allows that origin plus `ALLOWED_IP_HOST` and the local GUI ports. The existing desktop clients stay allowed as well: `https://eloquent-monstera-5ebcf7.netlify.app`, any `https://*.netlify.app` origin, and localhost. `DESKTOP_MODE_AUTH` stays `false` on a server.
 
 ### Generate build unified
 `docker build -f Dockerfile.unified -t hoplias-toolkit-v1.0.0-alpha-1 .`
