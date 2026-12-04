@@ -257,9 +257,73 @@ Each service has its own setup and guidelines:
 - 🚀 [Deployment Guide](./docs/DEPLOYMENT.md)
 
 
-### Starting projet
-1. 🚀 Install docker
-2. ✅ run comand `./stat_hoplias.sh`
+### Starting the project
+
+1. Install Docker and the Docker Compose plugin.
+2. Copy the sample environment and fill the values that the API reads at import time:
+
+```bash
+cp env.example .env
+mkdir -p data/documents
+```
+
+Set `JWT_SIGNATURE_TOKEN` and `JWT_SECRET_KEY` to the same non-empty value. `ENV` must be `development`, `production`, or `testing` (the sample uses `development`). `HOST_DOCUMENTS_DIR`, `DB_API`, `APP_HOST`, `APP_PORT`, and `MAX_CONCURRENT_IO_LOAD_IMAGES` are required for the API process to start. `DB_USER` / `DB_PASSWORD` / `DB_PW` must match the MongoDB credentials.
+
+3. Start the full stack:
+
+```bash
+chmod +x start_hoplias.sh
+./start_hoplias.sh
+```
+
+The GUI container is not part of that default start. `start_hoplias.sh` only starts services without a Compose profile. The tracked nginx config used by the full stack is still a local file (`config/nginx.conf`), which is gitignored. Use the GUI stack below to serve the interface.
+
+### GUI on a machine or on your own domain
+
+The interface is the `hoplias-gui` image. This repository does not contain that source. Build it where you have the private checkout, or set `GUI_IMAGE` to an image you can pull:
+
+```bash
+docker build -t hoplias-gui:local ../hoplias-gui
+```
+
+Local browser (GUI on port 3001, API on port 8005):
+
+```bash
+# .env
+GUI_IMAGE=hoplias-gui:local
+API_PUBLIC_BASE_URL=http://localhost:8005/api/v1
+APP_PLATFORM_HOST=http://localhost:3001
+PUBLIC_DOMAIN=
+DESKTOP_MODE_AUTH=false
+docker compose -f docker-compose.gui.yml up -d --build
+```
+
+Open http://localhost:3001. The container writes `/config.js` from `API_PUBLIC_BASE_URL` when it starts. Change the variable and recreate only the GUI container to point at another API. The image does not need a rebuild:
+
+```bash
+API_PUBLIC_BASE_URL=https://api.example.com/api/v1 docker compose -f docker-compose.gui.yml up -d hoplias-gui
+```
+
+Own domain (GUI and API on the same host). Leave the API base empty so the browser calls `/api/v1` on that domain, and set the public origin so production CORS allows it:
+
+```bash
+# .env
+API_PUBLIC_BASE_URL=
+APP_PLATFORM_HOST=https://lab.example.com
+PUBLIC_DOMAIN=lab.example.com
+ENV=production
+DESKTOP_MODE_AUTH=false
+```
+
+`nginx-gui` listens on `${GUI_PROXY_PORT:-8080}` (and 8443 for TLS). Point DNS at the host. Create `config/letsencrypt` before the first start (`mkdir -p config/letsencrypt`). On a server, set `LETSENCRYPT_DIR=/etc/letsencrypt`. When that directory contains `live/${PUBLIC_DOMAIN}/fullchain.pem` and `privkey.pem`, the proxy also listens on 443. This virtual host serves only `/` (GUI) and `/api/` (API, prefix kept). It does not expose Portainer, Grafana, Graylog, RabbitMQ, or the Docker socket.
+
+To add the same GUI image to the full stack without switching compose files:
+
+```bash
+docker compose --profile gui up -d hoplias-gui
+```
+
+`APP_PLATFORM_HOST` is also the origin used in account emails. In `ENV=production` the API allows that origin plus `ALLOWED_IP_HOST` and the local GUI ports. The existing desktop clients stay allowed as well: `https://eloquent-monstera-5ebcf7.netlify.app`, any `https://*.netlify.app` origin, and localhost. `DESKTOP_MODE_AUTH` stays `false` on a server. The GUI compose file does not turn on API debug logging.
 
 ### Generate build unified
 `docker build -f Dockerfile.unified -t hoplias-toolkit-v1.0.0-alpha-1 .`

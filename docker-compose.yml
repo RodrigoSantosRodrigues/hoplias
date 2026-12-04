@@ -356,6 +356,18 @@ services:
           cpus: "0.4"
           memory: "400M"
 
+  hoplias-gui:
+    profiles: ["gui"]
+    container_name: hoplias-gui
+    image: ${GUI_IMAGE:-hoplias-gui:local}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3001:80"
+    environment:
+      - API_PUBLIC_BASE_URL=${API_PUBLIC_BASE_URL:-http://localhost:8005/api/v1}
+    networks:
+      - custom_network
+
   nginx:
     container_name: nginx
     build:

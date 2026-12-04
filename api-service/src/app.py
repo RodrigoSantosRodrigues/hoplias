@@ -1,5 +1,8 @@
 import inspect
 import logging
+import os
+from urllib.parse import urlsplit
+
 from fastapi import FastAPI, Request, Response
 from fastapi.staticfiles import StaticFiles
 from prometheus_fastapi_instrumentator import Instrumentator
@@ -17,6 +20,8 @@ DESKTOP_AND_LOCAL_ORIGINS = [
   "http://localhost:3000",
   "http://127.0.0.1:3003",
   "http://127.0.0.1:3000",
+  "http://localhost:3001",
+  "http://127.0.0.1:3001",
 ]
 
 
@@ -25,6 +30,18 @@ def _parse_allowed_origins(raw):
     return []
   cleaned = str(raw).strip().strip("'").strip('"')
   return [part.strip().strip("'\"") for part in cleaned.split() if part.strip()]
+
+
+def _origin_from_platform_host(raw):
+  if not raw:
+    return []
+  cleaned = str(raw).strip().strip("'").strip('"')
+  if not cleaned:
+    return []
+  parts = urlsplit(cleaned if "://" in cleaned else "http://{0}".format(cleaned))
+  if not parts.scheme or not parts.netloc:
+    return []
+  return ["{0}://{1}".format(parts.scheme, parts.netloc)]
 
 async def db_lifespan(app: FastAPI):
     # Startup
@@ -96,7 +113,9 @@ def create_app(env_name):
   # Electron loads the Netlify SPA; Origin is that URL even when the API
   # is http://localhost:8005. ACAO must echo Origin, not the API host.
   allow_origins = list(dict.fromkeys(
-    _parse_allowed_origins(allowed_ip_host) + DESKTOP_AND_LOCAL_ORIGINS
+    _parse_allowed_origins(allowed_ip_host)
+    + _origin_from_platform_host(os.getenv("APP_PLATFORM_HOST"))
+    + DESKTOP_AND_LOCAL_ORIGINS
   ))
   cors_kwargs = {
     "allow_origins": allow_origins if env_name == "production" else ["*"],

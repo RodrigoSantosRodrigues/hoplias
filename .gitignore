@@ -1,4 +1,6 @@
 .coverage
+/data/
+/config/letsencrypt/
 *.pyc
 _py_cache
 docs/build

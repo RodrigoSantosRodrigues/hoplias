@@ -1,0 +1,92 @@
+# Lean stack for the public GUI: API, MongoDB, the GUI image, and a domain proxy.
+# It does not publish Portainer, Grafana, Graylog, RabbitMQ, or the Docker socket.
+#
+#   cp env.example .env
+#   # set JWT_SIGNATURE_TOKEN and JWT_SECRET_KEY to the same value
+#   mkdir -p data/documents config/letsencrypt
+#   docker build -t hoplias-gui:local ../hoplias-gui
+#   docker compose -f docker-compose.gui.yml up -d --build
+
+services:
+  hoplias-api-service-mongo:
+    image: mongo:5.0
+    container_name: hoplias-api-service-mongo
+    restart: unless-stopped
+    volumes:
+      - mongo_data_api:/data/db
+    networks:
+      - custom_network
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${DB_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${DB_PASSWORD}
+      MONGO_INITDB_DATABASE: ${DB_API}
+    command: ["mongod", "--bind_ip_all", "--auth"]
+
+  hoplias-api-service:
+    container_name: hoplias-api-service
+    image: python:3.9
+    build:
+      context: ./api-service
+      dockerfile: Dockerfile
+    volumes:
+      - ./api-service/:/app
+      - ${HOST_DOCUMENTS_DIR}:/app/local_storage
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8005:8005"
+    env_file:
+      - .env
+    environment:
+      - ENV=${ENV:-development}
+      - APP_HOST=0.0.0.0
+      - APP_PORT=8005
+      - DB_HOST=hoplias-api-service-mongo
+      - DATABASE_URL=mongodb://${DB_USER}:${DB_PASSWORD}@hoplias-api-service-mongo:27017/${DB_API}?authSource=admin
+      - GRAYLOG_HOST=
+      - GRAYLOG_PORT_UDP=
+      - REDIS_URL=${REDIS_URL:-}
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+      - DESKTOP_MODE_AUTH=${DESKTOP_MODE_AUTH:-false}
+      - APP_PLATFORM_HOST=${APP_PLATFORM_HOST:-http://localhost:3001}
+    depends_on:
+      - hoplias-api-service-mongo
+    networks:
+      - custom_network
+    command: bash -c 'while !</dev/tcp/hoplias-api-service-mongo/27017; do sleep 1; done; uvicorn run:app --host 0.0.0.0 --port 8005 --access-log'
+
+  hoplias-gui:
+    container_name: hoplias-gui
+    image: ${GUI_IMAGE:-hoplias-gui:local}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3001:80"
+    environment:
+      - API_PUBLIC_BASE_URL=${API_PUBLIC_BASE_URL:-http://localhost:8005/api/v1}
+    networks:
+      - custom_network
+
+  nginx-gui:
+    container_name: nginx-gui
+    build:
+      context: .
+      dockerfile: config/nginx-gui.Dockerfile
+    ports:
+      - "${GUI_PROXY_PORT:-8080}:80"
+      - "${GUI_PROXY_SSL_PORT:-8443}:443"
+    environment:
+      - PUBLIC_DOMAIN=${PUBLIC_DOMAIN:-_}
+    volumes:
+      - ${LETSENCRYPT_DIR:-./config/letsencrypt}:/etc/letsencrypt:ro
+    depends_on:
+      - hoplias-gui
+      - hoplias-api-service
+    networks:
+      - custom_network
+    restart: unless-stopped
+
+networks:
+  custom_network:
+    driver: bridge
+
+volumes:
+  mongo_data_api:
