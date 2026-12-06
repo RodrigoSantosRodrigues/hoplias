@@ -134,8 +134,6 @@ async def create_user(
   user_recover_repository = UserRecoverRepository(db)
   invitation_repository = InvitationRepository(db)
   grant_repository = GrantRepository(db)
-  client_ses = ClientSes(request.app.config)
-  client_zoho = ClientZoho(request.app.config)
   response_email = None
 
   data.setPassword(None)
@@ -150,18 +148,18 @@ async def create_user(
   expiration_in_days = request.app.config.RECOVER_CODE_EXPIRATION_DAYS
   expiration_date = datetime.utcnow() + timedelta(days=int(expiration_in_days))
 
-  aws_key = request.app.config.AWS_ACCESS_KEY_ID
-  if aws_key:
-    response_email = await client_ses.send_template_email(
-      request=request,
+  if request.app.config.MAIL_USERNAME:
+    client_zoho = ClientZoho(request.app.config)
+    response_email = await client_zoho.send_template_email(
       to_email=data.email,
       subject=FileManagerMappers.TEMPLATE_EMAIL_FORGOT_SUBJECT,
       template_name=FileManagerMappers.TEMPLATE_EMAIL_FORGOT_NAME,
       code=code
     )
-
-  if not aws_key and request.app.config.MAIL_USERNAME:
-    response_email = await client_zoho.send_template_email(
+  elif request.app.config.AWS_ACCESS_KEY_ID and request.app.config.AWS_REGION:
+    client_ses = ClientSes(request.app.config)
+    response_email = await client_ses.send_template_email(
+      request=request,
       to_email=data.email,
       subject=FileManagerMappers.TEMPLATE_EMAIL_FORGOT_SUBJECT,
       template_name=FileManagerMappers.TEMPLATE_EMAIL_FORGOT_NAME,
@@ -363,8 +361,6 @@ async def recover_password_user(
 ) -> Any:
   user_repository = UserRepository(db)
   user_recover_repository = UserRecoverRepository(db)
-  client_ses = ClientSes(request.app.config)
-  client_zoho = ClientZoho(request.app.config)
   response_email = None
 
   user = await user_repository.get_by_email(data.email)
@@ -386,18 +382,18 @@ async def recover_password_user(
   expiration_in_days = request.app.config.RECOVER_CODE_EXPIRATION_DAYS
   expiration_date = datetime.utcnow() + timedelta(days=int(expiration_in_days))
 
-  aws_key = request.app.config.AWS_ACCESS_KEY_ID
-  if request.app.config.AWS_ACCESS_KEY_ID:
-    response_email = await client_ses.send_template_email(
-      request=request,
+  if request.app.config.MAIL_USERNAME:
+    client_zoho = ClientZoho(request.app.config)
+    response_email = await client_zoho.send_template_email(
       to_email=user.get('email'),
       subject=FileManagerMappers.TEMPLATE_EMAIL_FORGOT_SUBJECT,
       template_name=FileManagerMappers.TEMPLATE_EMAIL_FORGOT_NAME,
       code=code
     )
-
-  if not aws_key and request.app.config.MAIL_USERNAME:
-    response_email = await client_zoho.send_template_email(
+  elif request.app.config.AWS_ACCESS_KEY_ID and request.app.config.AWS_REGION:
+    client_ses = ClientSes(request.app.config)
+    response_email = await client_ses.send_template_email(
+      request=request,
       to_email=user.get('email'),
       subject=FileManagerMappers.TEMPLATE_EMAIL_FORGOT_SUBJECT,
       template_name=FileManagerMappers.TEMPLATE_EMAIL_FORGOT_NAME,

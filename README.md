@@ -280,42 +280,40 @@ The GUI is not part of that stack. The tracked nginx config used by the full sta
 
 ### GUI on a machine or on your own domain
 
-The interface is the `hoplias-gui` image. This repository does not contain that source. Build it where you have the private checkout, or set `GUI_IMAGE` to an image you can pull:
-
-```bash
-docker build -t hoplias-gui:local ../hoplias-gui
-```
+`docker-compose.gui.yml` does not build a GUI image. `nginx-gui` proxies the app already published at `GUI_UPSTREAM_HOST` (default `eloquent-monstera-5ebcf7.netlify.app`) and rewrites the API URLs baked into that JavaScript. The default rewrite target is `http://localhost:8005/api/v1`, the same address the desktop client uses. Set `API_PUBLIC_HOST` and `API_PUBLIC_PORT` to point somewhere else. A non-empty `API_PUBLIC_BASE_URL` replaces host and port (`https://api.example.com/api/v1`, or `/api/v1` on your own domain).
 
 Start the API stack first (`./start_hoplias.sh`, or the dev/less compose). Then start the GUI. Local browser (GUI on port 3001, API on port 8005):
 
 ```bash
 # .env
-GUI_IMAGE=hoplias-gui:local
-API_PUBLIC_BASE_URL=http://localhost:8005/api/v1
+GUI_UPSTREAM_HOST=eloquent-monstera-5ebcf7.netlify.app
+API_PUBLIC_HOST=localhost
+API_PUBLIC_PORT=8005
+API_PUBLIC_BASE_URL=
 APP_PLATFORM_HOST=http://localhost:3001
 PUBLIC_DOMAIN=
 DESKTOP_MODE_AUTH=false
 docker compose -f docker-compose.gui.yml up -d --build
 ```
 
-Open http://localhost:3001. The container writes `/config.js` from `API_PUBLIC_BASE_URL` when it starts. Change the variable and recreate only the GUI container to point at another API. The image does not need a rebuild:
+Open http://localhost:3001. The desktop entry, matching the Electron client, is http://localhost:3001/user/login?client_mode=desktop. Without that query the login stays in browser mode, and the API address is still the one configured above. Change the variables and recreate the proxy to point at another API. There is no GUI image to rebuild:
 
 ```bash
-API_PUBLIC_BASE_URL=https://api.example.com/api/v1 docker compose -f docker-compose.gui.yml up -d hoplias-gui
+API_PUBLIC_HOST=api.example.com API_PUBLIC_PORT=8443 docker compose -f docker-compose.gui.yml up -d nginx-gui
 ```
 
-Own domain (GUI and API on the same host). Leave the API base empty so the browser calls `/api/v1` on that domain, and set the public origin so production CORS allows it:
+Own domain (GUI and API on the same host). Set the API base to `/api/v1` so the browser calls this proxy, and set the public origin so production CORS allows it:
 
 ```bash
 # .env
-API_PUBLIC_BASE_URL=
+API_PUBLIC_BASE_URL=/api/v1
 APP_PLATFORM_HOST=https://lab.example.com
 PUBLIC_DOMAIN=lab.example.com
 ENV=production
 DESKTOP_MODE_AUTH=false
 ```
 
-`docker-compose.gui.yml` only runs `hoplias-gui` and `nginx-gui`. It joins the network from the other compose file (`hoplias_custom_network`, override with `HOPLIAS_NETWORK`) so the proxy can reach `hoplias-api-service`. `nginx-gui` listens on `${GUI_PROXY_PORT:-8080}` (and 8443 for TLS). Point DNS at the host. Create `config/letsencrypt` before the first start (`mkdir -p config/letsencrypt`). On a server, set `LETSENCRYPT_DIR=/etc/letsencrypt`. When that directory contains `live/${PUBLIC_DOMAIN}/fullchain.pem` and `privkey.pem`, the proxy also listens on 443. This virtual host serves only `/` (GUI) and `/api/` (API, prefix kept). It does not expose Portainer, Grafana, Graylog, RabbitMQ, or the Docker socket.
+`docker-compose.gui.yml` only runs `nginx-gui`. It joins the network from the other compose file (`hoplias_custom_network`, override with `HOPLIAS_NETWORK`) so `/api/` can reach `hoplias-api-service`. The proxy listens on `127.0.0.1:3001` and on `${GUI_PROXY_PORT:-8080}` (and 8443 for TLS). Point DNS at the host. Create `config/letsencrypt` before the first start (`mkdir -p config/letsencrypt`). On a server, set `LETSENCRYPT_DIR=/etc/letsencrypt`. When that directory contains `live/${PUBLIC_DOMAIN}/fullchain.pem` and `privkey.pem`, the proxy also listens on 443. This virtual host serves only `/` (GUI) and `/api/` (API, prefix kept). It does not expose Portainer, Grafana, Graylog, RabbitMQ, or the Docker socket.
 
 `APP_PLATFORM_HOST` is also the origin used in account emails. In `ENV=production` the API allows that origin plus `ALLOWED_IP_HOST` and the local GUI ports. The existing desktop clients stay allowed as well: `https://eloquent-monstera-5ebcf7.netlify.app`, any `https://*.netlify.app` origin, and localhost. `DESKTOP_MODE_AUTH` stays `false` on a server.
 
