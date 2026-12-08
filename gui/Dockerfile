@@ -36,7 +36,7 @@ RUN if [ "$BUILD_TARGET" = "mac" ]; then \
 WORKDIR /app
 
 # Cache dependencies
-COPY package.json yarn.lock ./
+COPY package.json ./
 
 RUN yarn install --frozen-lockfile --ignore-optional
 
