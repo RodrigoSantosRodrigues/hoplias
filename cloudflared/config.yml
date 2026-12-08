@@ -1,0 +1,10 @@
+# Cloudflare Tunnel Configuration
+# The token will be injected at runtime from CLOUDFLARE_TUNNEL_TOKEN environment variable
+
+ingress:
+  # Route traffic for api.hoplias.com to nginx
+  - hostname: api.hoplias.com
+    service: http://nginx:80
+  # Catch-all rule (must be last)
+  - service: http_status:404
+

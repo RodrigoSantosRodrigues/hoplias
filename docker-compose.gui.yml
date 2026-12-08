@@ -1,0 +1,32 @@
+# Public GUI proxy. API and MongoDB stay in the other compose files.
+# nginx-gui forwards the already published GUI and joins the network those
+# stacks already created (default project name: hoplias).
+#
+#   docker compose -f docker-compose.gui.yml up -d --build
+
+services:
+  nginx-gui:
+    container_name: nginx-gui
+    build:
+      context: .
+      dockerfile: config/nginx-gui.Dockerfile
+    ports:
+      - "127.0.0.1:3001:80"
+      - "${GUI_PROXY_PORT:-8080}:80"
+      - "${GUI_PROXY_SSL_PORT:-8443}:443"
+    environment:
+      - PUBLIC_DOMAIN=${PUBLIC_DOMAIN:-_}
+      - GUI_UPSTREAM_HOST=${GUI_UPSTREAM_HOST:-eloquent-monstera-5ebcf7.netlify.app}
+      - API_PUBLIC_HOST=${API_PUBLIC_HOST:-localhost}
+      - API_PUBLIC_PORT=${API_PUBLIC_PORT:-8005}
+      - API_PUBLIC_BASE_URL=${API_PUBLIC_BASE_URL:-}
+    volumes:
+      - ${LETSENCRYPT_DIR:-./config/letsencrypt}:/etc/letsencrypt:ro
+    networks:
+      - custom_network
+    restart: unless-stopped
+
+networks:
+  custom_network:
+    external: true
+    name: ${HOPLIAS_NETWORK:-hoplias_custom_network}

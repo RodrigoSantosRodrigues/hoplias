@@ -11,8 +11,8 @@ class ClientZoho():
     def __init__(self, config):
         self.__host_platform = config.APP_PLATFORM_HOST
         self.__source_mail = config.MAIL_FROM
-        self.__smtp_server = "smtp.zoho.com"
-        self.__smtp_port = 465
+        self.__smtp_server = config.MAIL_SERVER or "smtp.zoho.com"
+        self.__smtp_port = int(config.MAIL_PORT or 465)
         self.__smtp_user = config.MAIL_USERNAME
         self.__smtp_password = config.MAIL_PASSWORD
 
@@ -31,8 +31,14 @@ class ClientZoho():
             message["Subject"] = subject
             message.attach(MIMEText(html_content, "html"))
 
-            # Enviar e-mail via Zoho SMTP
-            smtp = aiosmtplib.SMTP(hostname=self.__smtp_server, port=self.__smtp_port, use_tls=True)
+            # Port 465 is implicit TLS. 587, used by the public test inbox, is STARTTLS.
+            use_implicit_tls = self.__smtp_port == 465
+            smtp = aiosmtplib.SMTP(
+                hostname=self.__smtp_server,
+                port=self.__smtp_port,
+                use_tls=use_implicit_tls,
+                start_tls=not use_implicit_tls,
+            )
             await smtp.connect()
             await smtp.login(self.__smtp_user, self.__smtp_password)
             await smtp.send_message(message)
