@@ -426,6 +426,40 @@ services:
           cpus: "0.4"
           memory: "400M"
 
+  hoplias-chatbot-postgres:
+    container_name: hoplias-chatbot-postgres
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: hoplias
+      POSTGRES_PASSWORD: hoplias
+      POSTGRES_DB: hoplias_chatbot
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - custom_network
+    restart: unless-stopped
+
+  hoplias-chatbot:
+    container_name: hoplias-chatbot
+    build:
+      context: ./hoplias-chatbot
+      dockerfile: Dockerfile
+    ports:
+      - "3002:3002"
+    environment:
+      POSTGRES_URL: postgres://hoplias:hoplias@hoplias-chatbot-postgres:5432/hoplias_chatbot
+      AUTH_SECRET: ${AUTH_SECRET:-hoplias-chatbot-local-secret}
+      JWT_SIGNATURE_TOKEN: ${JWT_SIGNATURE_TOKEN}
+      HOPLIAS_API_HOST: http://hoplias-api-service:8005/api/v1
+      HOPLIAS_GUI_ORIGIN: http://localhost:3001
+      XAI_API_KEY: ${AI_GPT_API_KEY:-}
+    depends_on:
+      - hoplias-chatbot-postgres
+      - hoplias-api-service
+    networks:
+      - custom_network
+    restart: unless-stopped
+
   nginx:
     container_name: nginx
     build:
