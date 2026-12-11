@@ -306,7 +306,7 @@ function CentromereAdjust(props) {
     const addIdentifyToCurrentPath = (value) => {
         const url = new URL(window.location.href);
         url.searchParams.set('p', value);
-        window.navigate.replaceState(null, '', url.toString());
+        History.prototype.replaceState.call(window.history, null, '', url.toString());
     }
     
     const fetchPageDataFirstPage = async (page) => {
@@ -556,7 +556,7 @@ class ImageMapPreview extends Component {
         const addIdentifyToCurrentPath =() => {
             const url = new URL(window.location.href);
             url.searchParams.set('re', 'identify');
-            window.navigate.replaceState(null, '', url.toString());
+            History.prototype.replaceState.call(window.history, null, '', url.toString());
         }
 
         return (

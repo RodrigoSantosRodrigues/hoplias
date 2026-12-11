@@ -310,7 +310,10 @@ export const formatPhoneNumber = (value) => {
 export const isDarkTheme = () => {
   if (typeof window === 'undefined') return true;
   const themeColor = localStorage.getItem(themeColorStorageKey) || '';
-  return themeColor.toLowerCase().includes('dark');
+  if (themeColor) {
+    return themeColor.toLowerCase().includes('dark');
+  }
+  return document.documentElement.classList.contains('dark');
 }
 
 export const  isAcceptedFileType = (type) => {

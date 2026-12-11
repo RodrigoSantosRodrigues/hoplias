@@ -156,7 +156,7 @@ const Editor = ({ match, label }) => {
   const addIdoCurrentPath =(value) => {
     const url = new URL(window.location.href);
     url.searchParams.set('e', value);
-    window.navigate.replaceState(null, '', url.toString());
+    History.prototype.replaceState.call(window.history, null, '', url.toString());
   }
 
   const getQueryParam = (param) => {

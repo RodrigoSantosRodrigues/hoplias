@@ -329,6 +329,12 @@ class Canvas extends Component<CanvasProps> {
 		if (this.handler?.eventHandler) {
 			this.handler.eventHandler.attachEventListener();
     }
+		if (this.container.current && this.handler?.eventHandler?.resize) {
+			const { width: nextWidth = 0, height: nextHeight = 0 } = this.container.current.getBoundingClientRect();
+			if (nextWidth && nextHeight) {
+				this.handler.eventHandler.resize(Math.floor(nextWidth), Math.floor(nextHeight));
+			}
+		}
 	}
 	
 	componentDidUpdate(prevProps: CanvasProps) {

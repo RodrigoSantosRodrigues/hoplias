@@ -8,7 +8,7 @@ const ModalMessageImage = (props) => {
 
     return (
         <>
-            <Modal show={props.showModal } onHide={props.handleClose}>
+            <Modal show={props.showModal } onHide={props.handleClose} className="rde-editor-modal">
                 <Modal.Header closeButton>
                     <Modal.Title>Image not found!</Modal.Title>
                 </Modal.Header>

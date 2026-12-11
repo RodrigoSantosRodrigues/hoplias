@@ -6,7 +6,7 @@ import IntlMessages from '../../helpers/IntlMessages';
 import { adminRoot } from '../../constants/defaultValues';
 
 const getMenuTitle = (sub) => {
-  if (`/${sub}` === adminRoot) return <IntlMessages id="menu.home" />;
+  if (`/${sub}` === adminRoot || sub === 'app') return <IntlMessages id="menu.home" />;
   return <IntlMessages id={`menu.${sub}`} />;
 };
 
@@ -39,15 +39,17 @@ const BreadcrumbItems = () => {
     return !Object.values(params).includes(segment);
   });
 
+  const items = paths[0] === 'app' ? paths : ['app', ...paths];
+
   return (
     <Breadcrumb className="pt-0 breadcrumb-container d-none d-sm-block d-lg-inline-block">
-      {paths.map((sub, index) => (
+      {items.map((sub, index) => (
         <BreadcrumbItem
           key={index}
-          active={paths.length === index + 1}
+          active={items.length === index + 1}
         >
-          {paths.length !== index + 1 ? (
-            <NavLink to={`/${getUrl(path, sub, index)}`}>
+          {items.length !== index + 1 ? (
+            <NavLink to={sub === 'app' ? '/home' : `/${getUrl(path, sub, index)}`}>
               {getMenuTitle(sub)}
             </NavLink>
           ) : (

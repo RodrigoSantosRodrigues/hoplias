@@ -144,17 +144,23 @@ class Canvas extends Component<CanvasProps> {
             }
         }
         this.handler.eventHandler.attachEventListener();
+        if (this.container.current && this.handler?.eventHandler?.resize) {
+            const { width: nextWidth = 0, height: nextHeight = 0 } = this.container.current.getBoundingClientRect();
+            if (nextWidth && nextHeight) {
+                this.handler.eventHandler.resize(Math.floor(nextWidth), Math.floor(nextHeight));
+            }
+        }
     }, 0);
 }
 
 	componentWillUnmount() {
-		this.handler.eventHandler.detachEventListener();
+		this.handler?.eventHandler?.detachEventListener();
 		this.cancelObserver();
-		this.handler.clear(true);
-		if (this.handler.tooltipHandler.tooltipEl) {
+		this.handler?.clear(true);
+		if (this.handler?.tooltipHandler?.tooltipEl) {
 			document.body.removeChild(this.handler.tooltipHandler.tooltipEl);
 		}
-		if (this.handler.contextmenuHandler.contextmenuEl) {
+		if (this.handler?.contextmenuHandler?.contextmenuEl) {
 			document.body.removeChild(this.handler.contextmenuHandler.contextmenuEl);
 		}
 	}
@@ -186,7 +192,7 @@ class Canvas extends Component<CanvasProps> {
 				ref={this.container}
 				id={id}
 				className="rde-canvas"
-				style={{ width: centromereActive ? '28%' : '100%', height: '100%', ...style }}
+				style={{ width: centromereActive ? '28%' : '100%', height: '100%', zIndex: 1, ...style }}
 			>
 				<canvas id={`canvas_${id}`} />
 			</div>

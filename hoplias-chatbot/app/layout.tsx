@@ -10,6 +10,10 @@ import 'mediaelement/build/mediaelementplayer.min.css';
 import 'rc-slider/assets/index.css';
 import 'braft-editor/dist/index.css';
 import 'react-datepicker/dist/react-datepicker.css';
+import './chatbot-overrides.css';
+import './product-components.css';
+import './auth-form.css';
+import './editor-canvas.css';
 import { SessionProvider } from 'next-auth/react';
 import Providers from './product/providers';
 
@@ -76,8 +80,12 @@ export default async function RootLayout({
             __html: THEME_COLOR_SCRIPT,
           }}
         />
+        <link rel="stylesheet" href="/assets/fonts/fontawesome/css/all.css" />
+        <link rel="stylesheet" href="/assets/fonts/simple-line-icons/css/simple-line-icons.css" />
+        <link rel="stylesheet" href="/assets/fonts/iconsmind-s/css/iconsminds.css" />
+        <link rel="stylesheet" href="/fonts/nunito/nunito.css" />
       </head>
-      <body className="antialiased">
+      <body className={`antialiased ${geist?.variable ?? ''} ${geistMono?.variable ?? ''}`}>
         <ThemeProvider
           attribute="class"
           defaultTheme="system"

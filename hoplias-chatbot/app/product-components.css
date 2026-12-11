@@ -1,0 +1,284 @@
+/* Product screens keep their own component layout.
+   These rules stay inside the product page so the chatbot shell keeps its template. */
+
+.page,
+.page .card,
+.page .card-body,
+.page .card-header,
+.page .card-title,
+.page .card-text {
+  color: hsl(var(--card-foreground));
+}
+
+.page .card,
+.page .card-body,
+.page .card-header {
+  background-color: hsl(var(--card));
+  border-color: hsl(var(--border));
+}
+
+.page .card-header {
+  background-color: hsl(var(--muted));
+}
+
+.page h1,
+.page h2,
+.page h3,
+.page h4,
+.page h5,
+.page h6,
+.page p,
+.page label,
+.page td,
+.page th,
+.page .card-title {
+  color: inherit;
+}
+
+.page .text-muted,
+.page .card-title.text-muted,
+.page h5.text-muted,
+.page small,
+.page .breadcrumb-item,
+.page .breadcrumb-item.active,
+.page .breadcrumb-item + .breadcrumb-item::before {
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+.page .breadcrumb {
+  background: transparent;
+  margin-bottom: 0.75rem;
+}
+
+.page .breadcrumb-item a {
+  color: hsl(var(--foreground));
+  text-decoration: none;
+}
+
+.page .breadcrumb-item.active {
+  color: hsl(var(--foreground));
+}
+
+.page .breadcrumb-item + .breadcrumb-item::before {
+  content: "|";
+  color: hsl(var(--muted-foreground));
+}
+
+.page .nav-tabs {
+  border-bottom-color: hsl(var(--border));
+}
+
+.page .nav-tabs .nav-link,
+.page .card-header-tabs .nav-link {
+  color: hsl(var(--muted-foreground));
+  background: transparent;
+  border-color: transparent;
+  text-decoration: none;
+}
+
+.page .nav-tabs .nav-link:hover,
+.page .nav-tabs .nav-link:focus,
+.page .card-header-tabs .nav-link:hover,
+.page .card-header-tabs .nav-link:focus {
+  color: hsl(var(--foreground));
+  border-color: transparent;
+}
+
+.page .nav-tabs .nav-link.active,
+.page .card-header-tabs .nav-link.active {
+  color: hsl(var(--foreground));
+  background: hsl(var(--background));
+  border-color: hsl(var(--border)) hsl(var(--border)) hsl(var(--background));
+}
+
+.page .wizard ul.nav {
+  display: flex;
+  flex-wrap: wrap;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.5rem;
+  border-bottom: 1px solid hsl(var(--border));
+}
+
+.page .wizard .nav-item {
+  padding: 0.5rem 1rem 1rem;
+  text-align: center;
+}
+
+.page .wizard .nav-link,
+.page .wizard .nav-link span,
+.page .wizard .nav-link small {
+  color: hsl(var(--muted-foreground));
+  text-decoration: none;
+}
+
+.page .wizard .nav-link span {
+  display: block;
+  font-weight: 700;
+}
+
+.page .wizard .nav-link small {
+  display: block;
+}
+
+.page .wizard .step-doing .nav-link,
+.page .wizard .step-doing .nav-link span,
+.page .wizard .step-doing .nav-link small,
+.page .wizard .step-done .nav-link,
+.page .wizard .step-done .nav-link span,
+.page .wizard .step-done .nav-link small {
+  color: hsl(var(--foreground));
+}
+
+.page .btn,
+.page .btn-outline-primary,
+.page .btn-outline-secondary,
+.page .btn-outline-success,
+.page .btn-outline-warning,
+.page .btn-outline-danger,
+.page .btn-outline-dark,
+.page .btn-outline-light {
+  border-radius: calc(var(--radius) - 2px);
+}
+
+.page .btn-primary {
+  background-color: hsl(var(--primary));
+  border-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
+.page .btn-secondary,
+.page .btn-light,
+.page .btn-outline-primary,
+.page .btn-outline-secondary,
+.page .btn-outline-success,
+.page .btn-outline-warning,
+.page .btn-outline-danger,
+.page .btn-outline-dark,
+.page .btn-outline-light {
+  background-color: hsl(var(--background));
+  border-color: hsl(var(--border));
+  color: hsl(var(--foreground));
+}
+
+.page .btn-outline-primary:hover,
+.page .btn-outline-secondary:hover,
+.page .btn-outline-success:hover,
+.page .btn-outline-warning:hover,
+.page .btn-outline-danger:hover,
+.page .btn-outline-dark:hover,
+.page .btn-secondary:hover {
+  background-color: hsl(var(--accent));
+  border-color: hsl(var(--border));
+  color: hsl(var(--accent-foreground));
+}
+
+.page .btn:disabled,
+.page .btn.disabled {
+  opacity: 0.55;
+}
+
+.page .form-control,
+.page .form-select,
+.page input.form-control,
+.page select.form-control,
+.page textarea.form-control {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  border-color: hsl(var(--input));
+}
+
+.page .form-control:focus,
+.page .form-select:focus,
+.page .form-check-input:focus,
+.page input:focus,
+.page select:focus,
+.page textarea:focus,
+.page input:focus-visible,
+.page select:focus-visible,
+.page textarea:focus-visible {
+  outline: none;
+  border-color: hsl(var(--input));
+  box-shadow:
+    0 0 0 2px hsl(var(--background)),
+    0 0 0 4px hsl(var(--ring));
+}
+
+.page .form-control::placeholder {
+  color: hsl(var(--muted-foreground));
+}
+
+.page .table {
+  color: hsl(var(--foreground));
+  border-color: hsl(var(--border));
+}
+
+.page .table > :not(caption) > * > * {
+  background-color: transparent;
+  color: hsl(var(--foreground));
+  border-color: hsl(var(--border));
+}
+
+.page .page-link {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  border-color: hsl(var(--border));
+}
+
+.page .page-item.active .page-link {
+  background-color: hsl(var(--primary));
+  border-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
+.page .dropdown-menu {
+  background-color: hsl(var(--popover));
+  color: hsl(var(--popover-foreground));
+  border-color: hsl(var(--border));
+}
+
+.page .dropdown-item {
+  color: hsl(var(--popover-foreground));
+}
+
+.page .dropdown-item:hover,
+.page .dropdown-item:focus {
+  background-color: hsl(var(--accent));
+  color: hsl(var(--accent-foreground));
+}
+
+.page .bf-container,
+.page .bf-content,
+.page .public-DraftEditor-content {
+  color: hsl(var(--foreground));
+  background: hsl(var(--background));
+}
+
+.page .bf-controlbar {
+  background: hsl(var(--muted));
+  border-bottom: 1px solid hsl(var(--border));
+}
+
+.page .separator {
+  border-color: hsl(var(--border));
+  background: hsl(var(--border));
+}
+
+.modal-content {
+  background-color: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+  border-color: hsl(var(--border));
+}
+
+.modal-header,
+.modal-footer {
+  border-color: hsl(var(--border));
+}
+
+.modal-header .btn-close {
+  filter: invert(1) grayscale(1);
+}
+
+html:not(.dark) .modal-header .btn-close {
+  filter: none;
+}

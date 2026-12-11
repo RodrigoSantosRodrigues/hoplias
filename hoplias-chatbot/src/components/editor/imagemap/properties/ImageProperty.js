@@ -28,7 +28,7 @@ export default {
                     }
                 </Form.Item> */}
                
-                    <Form.Item label={i18n.t('common.file')} colon={true} style={{ background: isDarkTheme() === true ? '#313131' : '#FFFFFF' }}>
+                    <Form.Item className="rde-upload-file" label={i18n.t('common.file')} colon={true} style={{ background: isDarkTheme() === true ? '#313131' : '#FFFFFF' }}>
                         {
                             getFieldDecorator('file', {
                                 rules: [{

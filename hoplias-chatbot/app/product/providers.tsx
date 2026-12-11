@@ -8,6 +8,7 @@ import { useSelector } from 'react-redux';
 import AppLocale from '../../src/lang';
 import { configureStore } from '../../src/redux/store';
 import { initEditorI18n } from '../../src/next/editor-i18n';
+import '../../src/next/editor-styles';
 
 initEditorI18n('pt');
 

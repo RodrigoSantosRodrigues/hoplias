@@ -784,19 +784,22 @@ class ImageMapEditor extends Component {
                 {
                     editing ? (
                         <Popconfirm
-                            title={i18n.t('imagemap.imagemap-editing-confirm')}
-                            okText={i18n.t('action.ok')}
+                            title=""
+                            okText="OK"
                             cancelText={i18n.t('action.cancel')}
                             onConfirm={onUpload}
                             placement="bottomRight"
+                            getPopupContainer={() => document.body}
                         >
-                            <CommonButton
-                                className="rde-action-btn"
-                                shape="circle"
-                                icon="file-upload"
-                                tooltipTitle={i18n.t('action.upload')}
-                                tooltipPlacement="bottomRight"
-                            />
+                            <span style={{ display: 'inline-flex' }}>
+                                <CommonButton
+                                    className="rde-action-btn"
+                                    shape="circle"
+                                    icon="file-upload"
+                                    tooltipTitle={i18n.t('action.upload')}
+                                    tooltipPlacement="bottomRight"
+                                />
+                            </span>
                         </Popconfirm>
                     ) : (
                         <CommonButton

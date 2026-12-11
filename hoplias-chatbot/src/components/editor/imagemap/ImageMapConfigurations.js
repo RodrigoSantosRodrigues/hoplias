@@ -97,6 +97,11 @@ class ImageMapConfigurations extends Component {
                     background: isDarkTheme() === true ? '#2d2c2b' : '#FFFFFF', 
                     borderTopRightRadius: '10px',
                     borderBottomRightRadius: '10px',
+                    marginTop: '2rem',
+                    height: '89%',
+                    zIndex: 133,
+                    position: 'absolute',
+                    right: 0,
                 }}>
                 <CommonButton
                     className="rde-action-btn"

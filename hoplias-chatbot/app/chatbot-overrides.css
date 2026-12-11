@@ -1,0 +1,93 @@
+/* Bootstrap loads after the chatbot styles and resets element colors.
+   Restore the chatbot template so product styles stay inside the product screens. */
+@font-face {
+  font-family: Geist;
+  src: url('/fonts/Geist-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Geist;
+  src: url('/fonts/Geist-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Geist;
+  src: url('/fonts/Geist-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Geist;
+  src: url('/fonts/Geist-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('/fonts/GeistMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+body {
+  font-family: Geist, ui-sans-serif, system-ui, sans-serif;
+  color: hsl(var(--foreground));
+  background-color: hsl(var(--background));
+}
+
+code, pre, kbd, samp {
+  font-family: 'Geist Mono', ui-monospace, monospace;
+}
+
+[data-sidebar] a,
+header a,
+.breadcrumb a,
+.breadcrumb-item a {
+  color: inherit;
+  text-decoration: none;
+}
+
+[data-sidebar] a:hover,
+header a:hover {
+  color: inherit;
+  text-decoration: none;
+}
+
+header select,
+header button,
+button {
+  color: inherit;
+}
+
+header select {
+  color: hsl(var(--foreground));
+  background-color: hsl(var(--background));
+}
+
+header select:focus,
+header select:focus-visible {
+  outline: none;
+  border-color: hsl(var(--input)) !important;
+  box-shadow:
+    0 0 0 2px hsl(var(--background)),
+    0 0 0 4px hsl(var(--ring));
+}
+
+/* Bootstrap .border paints every bordered control with its light gray.
+   Chatbot inputs, textareas, and selects keep the theme border, including on focus. */
+.border-input,
+.border-input:focus,
+.border-input:focus-visible {
+  border-color: hsl(var(--input)) !important;
+}

@@ -289,7 +289,7 @@ class ImageMapHeaderToolbar extends Component {
         const urlObj = new URL(currentUrl);
   
         urlObj.searchParams.set('e', id);
-        window.navigateState({}, '', urlObj);
+        History.prototype.pushState.call(window.history, {}, '', urlObj);
 
         this.handlePropertiesData(id)
         const data = this.props.imageProcessReducer.imageMetafase;
@@ -329,10 +329,13 @@ class ImageMapHeaderToolbar extends Component {
             ordenation_type: this.props.imageProcessReducer.ordenationType,
         }
 
-        const qtd = this.state.segmenteds.length;
+        if (this.state.segmenteds.length === 0 && !this.state.showModalChoose) {
+            this.segmentedCount = 0;
+        }
+        const qtd = this.segmentedCount || 0;
         const block_value = qtd === 0 ? 47 : (qtd === 1 ? 23 : 75);
         
-        if (this.state.segmenteds.length === 0) {
+        if (this.state.segmenteds.length === 0 && !this.state.showModalChoose) {
             this.handleModalChoose(true);
         }
 
@@ -361,7 +364,8 @@ class ImageMapHeaderToolbar extends Component {
         this.setState((prevState) => ({
             segmenteds: [...prevState.segmenteds, data]
         }));
-        if (this.state.segmenteds.length < 3) {
+        this.segmentedCount = (this.segmentedCount || 0) + 1;
+        if (this.segmentedCount < 3) {
             this.onSegmentation(id);
         }
     };
@@ -658,7 +662,7 @@ class ImageMapHeaderToolbar extends Component {
                     />
                     */}
                 </FlexItem>
-                <FlexItem className="rde-canvas-toolbar rde-canvas-toolbar-navigate">
+                <FlexItem className="rde-canvas-toolbar rde-canvas-toolbar-history">
                     {this.state.nextStep && <ModalCentromere 
                         ideogram={this.props.ideogram} 
                         onChangeMenu={this.props.onChangeMenu} 

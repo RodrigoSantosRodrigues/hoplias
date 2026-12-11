@@ -162,9 +162,9 @@ export default function AuthForm({ mode, initialCode = '' }) {
 
   return (
     <GoogleOAuthProvider clientId={googleClientId}>
-      <main className="flex min-h-dvh items-center justify-center bg-background p-6 text-foreground">
-        <section className="grid w-full max-w-4xl overflow-hidden rounded-lg border bg-card text-card-foreground shadow-sm md:grid-cols-2">
-          <div className="relative min-h-[280px] overflow-hidden bg-zinc-950">
+      <main className="auth-shell flex min-h-dvh items-center justify-center bg-background p-6 text-foreground">
+        <section className="auth-card grid w-full max-w-4xl overflow-hidden md:grid-cols-2">
+          <div className="relative min-h-[280px] overflow-hidden bg-zinc-950 md:h-full">
             <video
               autoPlay
               loop
@@ -188,9 +188,9 @@ export default function AuthForm({ mode, initialCode = '' }) {
               </p>
             </div>
           </div>
-          <form className="flex flex-col gap-4 p-8" onSubmit={submit}>
+          <form className="auth-form" onSubmit={submit}>
             <img src={logo.src || logo} alt="Hoplias" className="h-9 w-auto self-start" />
-            <h1 className="text-xl font-semibold">{title}</h1>
+            <h1>{title}</h1>
             {mode === 'register' && (
               <div className="flex flex-col gap-2">
                 <Label htmlFor="name">Name</Label>
@@ -227,11 +227,11 @@ export default function AuthForm({ mode, initialCode = '' }) {
               </div>
             )}
             <p className="text-sm text-muted-foreground">
-              <Link className="underline-offset-4 hover:underline" href="/user/login">Login</Link>
+              <Link href="/user/login">Login</Link>
               {' · '}
-              <Link className="underline-offset-4 hover:underline" href="/user/register">Create account</Link>
+              <Link href="/user/register">Create account</Link>
               {' · '}
-              <Link className="underline-offset-4 hover:underline" href="/user/forgot-password">Forgot password</Link>
+              <Link href="/user/forgot-password">Forgot password</Link>
             </p>
           </form>
         </section>

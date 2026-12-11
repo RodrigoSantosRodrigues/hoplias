@@ -189,7 +189,7 @@ const AddNewEditor = (props) => {
   const addIdentifyToCurrentPath =() => {
     const url = new URL(window.location.href);
     url.searchParams.set('re', '');
-    window.navigate.replaceState(null, '', url.toString());
+    History.prototype.replaceState.call(window.history, null, '', url.toString());
   }
 
   const getQueryParam = (param) => {

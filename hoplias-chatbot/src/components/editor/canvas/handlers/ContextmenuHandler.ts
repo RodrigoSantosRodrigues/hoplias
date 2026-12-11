@@ -1,5 +1,5 @@
-import ReactDOM from 'react-dom';
 import debounce from 'lodash/debounce';
+import renderEditorNode from './renderEditorNode';
 
 import { Handler } from '.';
 
@@ -38,10 +38,8 @@ class ContextmenuHandler {
         if (!element) {
             return;
         }
-        contextmenu.innerHTML = element;
         this.contextmenuEl.appendChild(contextmenu);
-        // @ts-ignore
-        ReactDOM.render(element, contextmenu);
+        renderEditorNode(element, contextmenu);
         this.contextmenuEl.classList.remove('contextmenu-hidden');
         const { clientX: left, clientY: top } = e;
         this.contextmenuEl.style.left = `${left}px`;

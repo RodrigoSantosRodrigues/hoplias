@@ -141,7 +141,7 @@ class Editor extends Component {
                 minimize: false,
             }}
             >
-                <Layout style={{ height: '50rem', background: isDarkTheme() === true ? '#242322 !important' : '#FFFFFF' }}> {/* Limit height to 30rem */}
+                <Layout style={{ height: '50rem', position: 'sticky', background: isDarkTheme() === true ? '#242322 !important' : '#FFFFFF' }}> {/* Limit height to 30rem */}
                     <div className="rde-main">
                         <ImageMapEditor 
                             onChangeMenu={this.onVerifyMenu} 

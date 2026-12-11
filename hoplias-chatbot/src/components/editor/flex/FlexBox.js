@@ -3,7 +3,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 
 const FlexBox = (props) => {
-    const { element: Element = 'div', className, style, children } = props;
+    const { element: Element = 'div', className, style, children, display = 'flex' } = props;
     const classProps = {
     };
 
@@ -13,7 +13,7 @@ const FlexBox = (props) => {
     return (
         <Element
             {...classProps}
-            style={{ ...props, ...style }}
+            style={{ display, ...props, ...style }}
         >
             {children}
         </Element>

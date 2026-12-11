@@ -311,7 +311,7 @@ const ModalChoose = (props) => {
     }, [selected]);
 
     return (
-        <Modal size="xl" className="large-modal" show={props.showModal } onHide={props.handleClose}>
+        <Modal size="xl" className="large-modal rde-editor-modal" show={props.showModal } onHide={props.handleClose}>
             <Modal.Header closeButton={false}>
                 <Modal.Title>
                     <IntlMessages id="kariotype.title-form-segmented" />
@@ -342,15 +342,20 @@ const ModalChoose = (props) => {
                 {checkedPrimary && (
                   <>
                     <div style={{ marginTop: '1rem' }}>
-                      <Input
-                        type="checkbox"
-                        id="editKariotype"
-                        label={intl.messages['chose.modal-hard-process']}
-                        defaultChecked={hardProcess}
-                        onChange={(e) => setHardProccess(e.target.checked)}
-                      />
+                      <div className="custom-checkbox custom-control">
+                        <input
+                          type="checkbox"
+                          id="editKariotype"
+                          className="custom-control-input"
+                          defaultChecked={hardProcess}
+                          onChange={(e) => setHardProccess(e.target.checked)}
+                        />
+                        <label className="custom-control-label" htmlFor="editKariotype">
+                          {intl.messages['chose.modal-hard-process']}
+                        </label>
+                      </div>
                     </div>
-                    <label style={{ marginTop: '1rem' }}>
+                    <label style={{ marginTop: '1rem', marginBottom: '8px' }}>
                       <IntlMessages id="kariotype.title-slider-segmented" />
                     </label>
                     <SliderTooltip

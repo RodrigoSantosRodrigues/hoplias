@@ -58,6 +58,25 @@ button.btn:disabled, .btn:disabled {
   color: hsl(var(--foreground));
 }
 
+.field input:focus,
+.field select:focus,
+.field textarea:focus,
+.page input:focus,
+.page select:focus,
+.page textarea:focus,
+.field input:focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible,
+.page input:focus-visible,
+.page select:focus-visible,
+.page textarea:focus-visible {
+  outline: none;
+  border-color: hsl(var(--input));
+  box-shadow:
+    0 0 0 2px hsl(var(--background)),
+    0 0 0 4px hsl(var(--ring));
+}
+
 .muted { color: hsl(var(--muted-foreground)); }
 .error { color: hsl(var(--destructive)); }
 

@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { Form, Collapse } from 'antd';
+import createFieldForm from '../../common/createFieldForm';
 
 import PropertyDefinition from './PropertyDefinition';
 import Scrollbar from '../../common/Scrollbar';
@@ -33,7 +34,11 @@ class MapProperties extends Component {
     }
 
     render() {
-        const { canvasRef, form, showLoading, onChangeMessage } = this.props;
+        const { canvasRef, showLoading, onChangeMessage } = this.props;
+        if (!this.fieldForm) {
+            this.fieldForm = createFieldForm(this.handleValuesChange);
+        }
+        const form = this.fieldForm;
         const showArrow = true;
         
         // Early return if required props are missing
@@ -42,7 +47,6 @@ class MapProperties extends Component {
         return (
             <Scrollbar>
                 <Form 
-                    form={form} // Pass form prop to Antd Form
                     layout="horizontal" 
                     style={{ height: '100%' }}
                     onValuesChange={this.handleValuesChange}
@@ -74,8 +78,4 @@ class MapProperties extends Component {
     }
 }
 
-// Wrap with Form.create() if using Ant Design v3
-// export default Form.create()(MapProperties);
-
-// For Ant Design v4+ (recommended)
 export default MapProperties;

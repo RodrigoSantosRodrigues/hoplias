@@ -3,7 +3,8 @@
 import React from 'react';
 import type { User } from 'next-auth';
 import { usePathname, useRouter } from 'next/navigation';
-import { BookOpen, Home, List, Settings, Shapes } from 'lucide-react';
+import { useSelector } from 'react-redux';
+import { BookOpen, Dna, Home, List, PenLine, Settings, Shapes } from 'lucide-react';
 
 import { PlusIcon, CropIcon } from '@/components/icons';
 import { SidebarHistory } from '@/components/sidebar-history';
@@ -19,6 +20,9 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
   useSidebar,
 } from '@/components/ui/sidebar';
 import Link from 'next/link';
@@ -27,13 +31,22 @@ import iconOrangeBlue from '../public/images/icon-orange-blue.png';
 import iconOrangeBlue2 from '../public/images/orangle-blue2.png';
 import { clearSession } from '@/src/next/session';
 
+const analysisItems = [
+  { href: '/analysis/editor', label: 'Build Karyotype', labelPt: 'Montar cariótipo', icon: Shapes },
+  { href: '/analysis/list-kariotype', label: 'List of Karyotypes', labelPt: 'Lista de cariótipos', icon: List },
+  { href: '/analysis/data-editor', label: 'Build Ideogram', labelPt: 'Montar ideograma', icon: PenLine },
+  { href: '/analysis/list-ideogram', label: 'List of Ideograms', labelPt: 'Lista de ideogramas', icon: List },
+];
+
 const productItems = [
   { href: '/home', label: 'Home', icon: Home },
-  { href: '/analysis/list-kariotype', label: 'Karyotypes', icon: Shapes },
-  { href: '/analysis/list-ideogram', label: 'Ideograms', icon: List },
   { href: '/knowledge', label: 'Knowledge', icon: BookOpen },
   { href: '/settings', label: 'Settings', icon: Settings },
 ];
+
+function analysisActive(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(`${href}/`) || pathname.startsWith(`${href}?`);
+}
 
 export function AppSidebar({
   user,
@@ -47,6 +60,8 @@ export function AppSidebar({
   const { setOpenMobile } = useSidebar();
   const { theme, resolvedTheme, setTheme } = useTheme();
   const darkMode = (resolvedTheme || theme) === 'dark';
+  const locale = useSelector((state: { settings?: { locale?: string } }) => state.settings?.locale || 'en');
+  const portuguese = locale === 'pt';
 
   return (
     <Sidebar className="group-data-[side=left]:border-r-0">
@@ -98,7 +113,40 @@ export function AppSidebar({
               Hoplias Toolkit Alpha
             </Link>
           </div>
-          {productSession && productItems.map((item) => {
+          {productSession && (
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname === '/home'}>
+                <Link href="/home" onClick={() => setOpenMobile(false)}>
+                  <Home size={16} />
+                  <span>Home</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          )}
+          {productSession && (
+            <SidebarMenuItem>
+              <SidebarMenuButton isActive={pathname.startsWith('/analysis')}>
+                <Dna size={16} />
+                <span>{portuguese ? 'Análises' : 'Analysis'}</span>
+              </SidebarMenuButton>
+              <SidebarMenuSub>
+                {analysisItems.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <SidebarMenuSubItem key={item.href}>
+                      <SidebarMenuSubButton asChild isActive={analysisActive(pathname, item.href)}>
+                        <Link href={item.href} onClick={() => setOpenMobile(false)}>
+                          <Icon size={16} />
+                          <span>{portuguese ? item.labelPt : item.label}</span>
+                        </Link>
+                      </SidebarMenuSubButton>
+                    </SidebarMenuSubItem>
+                  );
+                })}
+              </SidebarMenuSub>
+            </SidebarMenuItem>
+          )}
+          {productSession && productItems.filter((item) => item.href !== '/home').map((item) => {
             const Icon = item.icon;
             return (
               <SidebarMenuItem key={item.href}>

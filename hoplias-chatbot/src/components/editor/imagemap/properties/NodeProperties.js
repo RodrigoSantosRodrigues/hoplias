@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import { Form, Collapse, List } from 'antd';
+import { Form, Collapse, Empty } from 'antd';
+import createFieldForm from '../../common/createFieldForm';
 import PropertyDefinition from './PropertyDefinition';
 import Scrollbar from '../../common/Scrollbar';
 import { FlexBox } from '../../flex';
@@ -19,13 +20,22 @@ class NodeProperties extends Component {
     componentDidUpdate(prevProps) {
         if (this.props.selectedItem && prevProps.selectedItem) {
             if (this.props.selectedItem.id !== prevProps.selectedItem.id) {
-                this.props.form.resetFields();
+                this.fieldForm?.resetFields();
             }
         }
     }
 
     render() {
-        const { canvasRef, selectedItem, form } = this.props;
+        const { canvasRef, selectedItem } = this.props;
+        if (!this.fieldForm) {
+            this.fieldForm = createFieldForm((changedValues, allValues) => {
+                const { onChange, selectedItem } = this.props;
+                if (onChange) {
+                    onChange(selectedItem, changedValues, allValues);
+                }
+            });
+        }
+        const form = this.fieldForm;
         const showArrow = false;
         return (
             <Scrollbar>
@@ -50,7 +60,7 @@ class NodeProperties extends Component {
                                 alignItems="center"
                                 style={{ width: '100%', height: '100%', color: 'rgba(0, 0, 0, 0.45)', fontSize: 16, padding: 16 }}
                             >
-                                <List />
+                                <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No Data" />
                             </FlexBox>
                         )}
                     </Collapse>

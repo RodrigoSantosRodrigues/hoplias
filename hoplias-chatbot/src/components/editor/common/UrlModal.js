@@ -72,7 +72,7 @@ class UrlModal extends Component {
         );
         return (
             <React.Fragment>
-                <Form.Item label={label} colon={false}>
+                <Form.Item label={label} colon={false} required>
                     {
                         getFieldDecorator('url', {
                             rules: [{

@@ -1,5 +1,5 @@
-import ReactDOM from 'react-dom';
 import debounce from 'lodash/debounce';
+import renderEditorNode from './renderEditorNode';
 
 import Handler from './Handler';
 import { FabricObject } from '../utils';
@@ -46,10 +46,8 @@ class TooltipHandler {
                     return;
                 }
             }
-            tooltip.innerHTML = element;
             this.tooltipEl.appendChild(tooltip);
-            // @ts-ignore
-            ReactDOM.render(element, tooltip);
+            renderEditorNode(element, tooltip);
             this.tooltipEl.classList.remove('tooltip-hidden');
             const zoom = this.handler.canvas.getZoom();
             const { clientHeight } = this.tooltipEl;

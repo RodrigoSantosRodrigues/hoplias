@@ -1,0 +1,1304 @@
+/* Keep the chatbot shell spacing after the editor reset. */
+body {
+  margin: 0;
+}
+
+.page:has(.rde-main) {
+  max-width: none;
+}
+
+.page .rde-main,
+.page .rde-content-layout,
+.page .rde-editor {
+  color: inherit;
+}
+
+.page .rde-main .rde-editor,
+.page .rde-main .rde-canvas-toolbar,
+.page .rde-main .rde-canvas-list,
+.page .rde-main .rde-editor-header-toolbar,
+.page .rde-main .rde-editor-footer-toolbar,
+.page .rde-main .rde-editor-configurations,
+.page .rde-main .rde-editor-items,
+.page .rde-main .rde-preview,
+.page .rde-main .ant-collapse,
+.page .rde-main .ant-tabs,
+.page .rde-main .ant-form,
+.page .rde-main .ant-empty,
+.page .rde-main .ant-upload,
+.page .rde-main .ant-list {
+  font-family: Nunito, sans-serif;
+  font-size: 12.8px;
+}
+
+.page .rde-main .rde-content-layout.ant-layout,
+.page .wizard .ant-layout[style*="50rem"] {
+  height: 44rem !important;
+}
+
+html.dark .page .wizard .ant-layout[style*="50rem"] {
+  background: #242322 !important;
+}
+
+.page .rde-editor-configurations .ant-collapse-item {
+  border-bottom: 0 solid #d9d9d9 !important;
+}
+
+.page .rde-editor-configurations .ant-tabs-content-holder {
+  border-right: 0.5px solid #a1a1a165;
+}
+
+.page .rde-editor-configurations .ant-tabs-nav {
+  margin: 0 !important;
+  border-left: 0.5px solid #a1a1a165;
+}
+
+.page .rde-editor-configurations div[style*="overflow: scroll"] {
+  scrollbar-width: none;
+}
+
+.page .rde-editor-configurations div[style*="overflow: scroll"]::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.page .rde-editor {
+  display: flex;
+  position: static;
+  min-height: 43rem;
+  width: 100%;
+}
+
+.page .rde-editor-canvas-container {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: auto;
+  min-width: 0;
+}
+
+.page .rde-editor-header-toolbar,
+.page .rde-editor-header-toolbar-container {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.page .rde-canvas-toolbar {
+  display: flex;
+  align-items: center;
+}
+
+.page .rde-editor-canvas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.page .rde-editor-canvas .rde-canvas,
+.page .rde-editor-canvas canvas {
+  max-width: none;
+}
+
+.page .rde-editor-footer-toolbar {
+  position: relative;
+}
+
+.page .rde-editor-footer-toolbar .ant-btn,
+.page .rde-editor-footer-toolbar .ant-btn-group {
+  z-index: auto;
+}
+
+.page .rde-editor-configurations {
+  position: absolute;
+  right: 0;
+}
+
+.page .rde-content-layout-title {
+  display: flex;
+  align-items: center;
+}
+
+.page .rde-main input,
+.page .rde-editor input,
+.page .rde-editor-configurations input {
+  padding: 0;
+}
+
+.page .rde-editor .ant-btn,
+.page .rde-content-layout .ant-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.page .rde-content-layout-title-content,
+.page .rde-content-layout-title-action,
+.page .rde-content-layout-title-title,
+.page .rde-editor-header-toolbar-container {
+  display: flex;
+}
+
+.page .rde-content-layout-title-action {
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.page .rde-canvas-toolbar-history,
+.page .rde-canvas-toolbar-navigate {
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.page .rde-upload-file > .ant-form-item-label,
+.page .rde-upload-file .ant-form-item-label:first-child {
+  display: none;
+}
+
+.page .rde-editor-configurations .ant-form-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.page .rde-editor-configurations .ant-form-item-control,
+.page .rde-editor-configurations .ant-form-item-control-input,
+.page .rde-editor-configurations .ant-upload-drag {
+  width: 100%;
+}
+
+.page .card:has(.rde-main) {
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+html.dark .page .card:has(.rde-main),
+html.dark .page .card:has(.rde-main) .card-body {
+  background: #242322;
+  color: #8f8f8f;
+}
+
+html:not(.dark) .page .card:has(.rde-main) {
+  background: #ffffff;
+}
+
+.page:has(.rde-main) h1 {
+  display: inline-block;
+  font-size: 28px;
+  font-weight: 500;
+  margin: 0 0 14px;
+  padding: 0 0 10px;
+}
+
+.page:has(.rde-main) .col-12:has(> h1) {
+  position: relative;
+}
+
+.page:has(.rde-main) .top-right-button-container {
+  float: none;
+  position: absolute;
+  top: 0;
+  right: 12px;
+  margin-top: 0;
+}
+
+.page:has(.rde-main) .btn,
+.page:has(.rde-main) button.btn {
+  display: inline-block;
+  font-weight: 400;
+  font-size: 0.8rem;
+  padding: 8px 20px;
+  border-radius: 50px;
+}
+
+.page:has(.rde-main) .btn-outline-dark,
+.page:has(.rde-main) .btn-outline-primary,
+.page:has(.rde-main) .btn-outline-success,
+.page:has(.rde-main) .btn-outline-warning {
+  background: transparent;
+}
+
+html.dark .page:has(.rde-main) .btn-outline-dark {
+  color: #8d8d8d;
+  border: 1px solid #8d8d8d;
+}
+
+html:not(.dark) .page:has(.rde-main) h1 {
+  color: rgba(0, 0, 0, 0.85);
+}
+
+html:not(.dark) .page .rde-content-layout,
+html:not(.dark) .page .rde-main,
+html:not(.dark) .page .ant-upload-text,
+html:not(.dark) .page .breadcrumb,
+html:not(.dark) .page nav[aria-label="breadcrumb"] {
+  color: #3a3a3a;
+}
+
+html:not(.dark) .page:has(.rde-main) .btn-outline-primary,
+html:not(.dark) .page:has(.rde-main) .btn-outline-dark {
+  color: #ed7117;
+  border: 1px solid #ed7117;
+  background: transparent;
+  border-radius: 50px;
+}
+
+.page:has(.rde-main) .btn-primary,
+.page:has(.rde-main) .btn-primary:disabled,
+.page:has(.rde-main) .btn-primary.disabled {
+  background-color: #ad7140;
+  border: 1px solid #ad7140;
+  color: #242322;
+}
+
+.page:has(.rde-main) .separator {
+  height: 1px;
+  border-bottom: 1px solid #424242;
+  background: transparent;
+  margin: 0 0 32px;
+}
+
+.page:has(.rde-main) .wizard {
+  margin-top: -2rem;
+}
+
+.page:has(.rde-main) .wizard ul.nav {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  position: relative;
+  border: 0;
+  margin-bottom: 1.5rem;
+}
+
+html.dark .page:has(.rde-main) .wizard ul.nav::before {
+  content: " ";
+  position: absolute;
+  bottom: 1px;
+  width: 100%;
+  height: 1px;
+  z-index: 0;
+  background: #313131;
+}
+
+.page:has(.rde-main) .wizard-default ul.nav li,
+.page:has(.rde-main) .wizard ul.nav li {
+  position: relative;
+  padding: 0.5rem 1rem;
+  text-align: center;
+}
+
+.page:has(.rde-main) .wizard .nav-link {
+  position: relative;
+  display: block;
+  padding: 16px 16px 8px;
+  text-decoration: none;
+}
+
+.page:has(.rde-main) .wizard .nav-link span {
+  display: block;
+  font-weight: 700;
+  font-size: 12.8px;
+  text-align: center;
+}
+
+.page:has(.rde-main) .wizard .nav-link small {
+  display: block;
+  font-size: 10.24px;
+  text-align: center;
+}
+
+html.dark .page:has(.rde-main) .wizard .nav-link,
+html.dark .page:has(.rde-main) .wizard .nav-link span,
+html.dark .page:has(.rde-main) .wizard .nav-link small {
+  color: #424242 !important;
+}
+
+html.dark .page:has(.rde-main) .wizard .step-doing .nav-link,
+html.dark .page:has(.rde-main) .wizard .step-doing .nav-link span,
+html.dark .page:has(.rde-main) .wizard .step-doing .nav-link small,
+html.dark .page:has(.rde-main) .wizard .step-done .nav-link,
+html.dark .page:has(.rde-main) .wizard .step-done .nav-link span,
+html.dark .page:has(.rde-main) .wizard .step-done .nav-link small {
+  color: #ad7140 !important;
+}
+
+.page:has(.rde-main) .wizard .nav-link::before {
+  content: " ";
+  position: absolute;
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 10px;
+  bottom: -6px;
+  z-index: 1;
+  background: #313131;
+}
+
+.page:has(.rde-main) .wizard .step-doing .nav-link::after,
+.page:has(.rde-main) .wizard .step-done .nav-link::after {
+  content: " ";
+  position: absolute;
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 10px;
+  bottom: -2px;
+  z-index: 2;
+  background: #ad7140;
+}
+
+.page .rde-editor .ant-btn-default,
+.page .rde-content-layout .ant-btn-default {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.page .rde-action-btn,
+.page .rde-action-btn.ant-btn {
+  background: transparent;
+  border-color: transparent;
+}
+
+.page .ant-upload-drag {
+  border: 1px dashed #d9d9d9;
+  border-radius: 4px;
+  background: #fafafa;
+}
+
+html.dark .page .rde-editor-configurations .ant-upload-drag {
+  background: #2d2c2b;
+  border-color: #8f8f8f;
+  color: #8f8f8f;
+}
+
+.page .ant-upload-drag-icon {
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.page .ant-upload-text,
+.page .ant-upload-hint {
+  text-align: center;
+}
+
+.page .rde-editor-footer-toolbar-interaction .ant-btn,
+.page .rde-editor-footer-toolbar-zoom .ant-btn {
+  height: 32px;
+  padding: 0 15px;
+}
+
+.page .wizard-buttons {
+  display: flex;
+  justify-content: center;
+}
+
+.page .rc-switch.custom-switch {
+  display: block !important;
+  position: relative;
+  background: #424242 !important;
+  width: 58px !important;
+  height: 27px !important;
+  border: 1px solid #424242 !important;
+  border-radius: 20px;
+}
+
+.page .rc-switch.custom-switch::after {
+  content: " ";
+  position: absolute;
+  width: 18px !important;
+  height: 18px !important;
+  top: 3px !important;
+  left: 2px;
+  margin-left: 3px !important;
+  border-radius: 50%;
+  background: #242322 !important;
+  box-shadow: none !important;
+}
+
+.page .rc-switch.custom-switch.rc-switch-checked {
+  background: #ad7140 !important;
+  border: 1px solid #ad7140 !important;
+}
+
+.page .rc-switch.custom-switch.rc-switch-checked::after {
+  left: 30px !important;
+}
+
+.page .rde-main .ant-btn,
+.page .rde-editor .ant-btn,
+.page .rde-editor-configurations .ant-btn {
+  color: rgba(0, 0, 0, 0.65);
+}
+
+.page .rde-main .ant-btn[disabled],
+.page .rde-editor .ant-btn[disabled],
+.page .rde-main .ant-btn-disabled,
+.page .rde-editor .ant-btn-disabled {
+  color: rgba(0, 0, 0, 0.25);
+}
+
+.page .rde-canvas-toolbar {
+  min-height: 40px;
+}
+
+.page .rde-canvas-toolbar-history .ant-btn {
+  border-radius: 4px;
+}
+
+.page .rde-editor-configurations .ant-tabs-tab {
+  color: rgba(0, 0, 0, 0.65);
+}
+
+.page .rde-editor-configurations .ant-tabs-tab .ant-tabs-tab-btn {
+  color: inherit;
+}
+
+.page .rde-editor-configurations .ant-tabs-tab-active,
+.page .rde-editor-configurations .ant-tabs-tab-active .ant-tabs-tab-btn,
+.page .rde-editor-configurations .ant-tabs-tab-active i {
+  color: #ad7140 !important;
+}
+
+.page .rde-editor-configurations .ant-tabs-ink-bar {
+  background: #ad7140 !important;
+}
+
+.page .rde-editor-configurations .ant-tabs-tab:hover,
+.page .rde-editor-configurations .ant-tabs-tab:hover .ant-tabs-tab-btn {
+  color: #ad7140;
+}
+
+.page .rde-editor-configurations .ant-collapse-header {
+  padding: 12px 16px 12px 40px !important;
+  color: rgba(0, 0, 0, 0.85);
+}
+
+.page .rde-editor-configurations .ant-collapse-expand-icon,
+.page .rde-editor-configurations .ant-collapse-arrow {
+  position: absolute !important;
+  left: 16px;
+  color: rgba(0, 0, 0, 0.85);
+}
+
+.page .rde-editor-configurations .ant-upload-drag-icon .anticon,
+.page .rde-editor-configurations .ant-upload-drag-icon svg {
+  color: #ba8d63 !important;
+  fill: #ba8d63;
+  font-size: 48px;
+}
+
+html.dark .page .rde-editor-configurations .ant-upload-drag,
+html.dark .page .rde-editor-configurations .ant-upload-drag .ant-upload,
+html.dark .page .rde-editor-configurations .ant-upload-drag .ant-upload-btn {
+  background: #2d2c2b !important;
+  border-color: #d9d9d9;
+}
+
+.page .rde-editor-configurations .ant-upload-drag {
+  border: 1px dashed #d9d9d9;
+}
+
+.page .rde-editor-configurations .ant-upload-text {
+  font-size: 16px;
+  line-height: 20.8px;
+  color: rgba(0, 0, 0, 0.85);
+}
+
+html.dark .page .rde-editor-configurations .ant-upload-text {
+  color: rgba(0, 0, 0, 0.85);
+}
+
+.page .rde-editor-configurations .ant-tabs-tabpane {
+  padding-right: 14px !important;
+}
+
+.page .rde-editor-configurations .ant-form-item-row {
+  width: 100%;
+}
+
+.page .rde-editor-configurations .ant-form-item-control {
+  width: 100% !important;
+  max-width: 100% !important;
+  flex: 1 1 auto !important;
+}
+
+.page .rde-editor-configurations .ant-upload-wrapper,
+.page .rde-editor-configurations .ant-upload.ant-upload-drag {
+  display: block;
+  width: 100%;
+}
+
+.page .rde-editor-configurations .ant-upload-hint {
+  margin-bottom: 0;
+  line-height: 20.8px;
+}
+
+.page .rde-editor-configurations .ant-form-item-label > label {
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.85);
+}
+
+html.dark .page .rde-editor-configurations .ant-form-item-label > label {
+  color: rgba(0, 0, 0, 0.85);
+}
+
+.page .rde-main,
+.page .rde-main button,
+.page .rde-main input,
+.page .rde-main textarea,
+.page .rde-editor-configurations,
+.page:has(.rde-main) h1,
+.page:has(.rde-main) .breadcrumb,
+.page:has(.rde-main) .breadcrumb a,
+.page:has(.rde-main) .btn,
+.page:has(.rde-main) .wizard {
+  font-family: Nunito, sans-serif;
+}
+
+.page .rde-main {
+  font-size: 12.8px;
+  line-height: 19.2px;
+  color: #8f8f8f;
+}
+
+.page:has(.rde-main) h1 {
+  font-weight: 500;
+  line-height: 33.6px;
+}
+
+html.dark .page:has(.rde-main) h1 {
+  color: rgba(0, 0, 0, 0.85);
+}
+
+.page:has(.rde-main) .breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: top;
+  font-size: 12.8px;
+  line-height: 19.2px;
+  background: transparent;
+  padding: 12px 16px;
+  margin-top: -8px;
+  margin-bottom: 8px;
+}
+
+.page:has(.rde-main) .breadcrumb {
+  margin-bottom: 8px;
+}
+
+.page:has(.rde-main) .breadcrumb-item,
+.page:has(.rde-main) .breadcrumb-item a {
+  color: #8f8f8f !important;
+  font-size: 12.8px;
+}
+
+.page:has(.rde-main) .breadcrumb-item + .breadcrumb-item {
+  padding-left: 8px;
+}
+
+.page:has(.rde-main) .breadcrumb-item + .breadcrumb-item::before {
+  content: "|";
+  color: #6c757d;
+  padding-right: 8px;
+}
+
+.page:has(.rde-main) .breadcrumb-item.active {
+  color: #6c757d !important;
+}
+
+.page .rde-main .ant-btn,
+.page .rde-main .ant-collapse,
+.page .rde-main .ant-collapse-header,
+.page .rde-main .ant-tabs,
+.page .rde-main .ant-tabs-tab,
+.page .rde-main .ant-form,
+.page .rde-main .ant-upload,
+.page .rde-main .ant-upload-text,
+.page .rde-main .ant-upload-hint,
+.page .rde-main .ant-list,
+.page .rde-main .ant-empty,
+.page .rde-main .ant-empty-description,
+.page .rde-main p,
+.page .rde-main label,
+.page .rde-main span,
+.page .rde-content-layout-title p {
+  font-family: Nunito, sans-serif;
+}
+
+.page .rde-main .ant-btn {
+  line-height: 1.499;
+  gap: 0;
+}
+
+.page .rde-preview .MuiPaper-root {
+  width: 300px;
+  min-width: 300px;
+}
+
+.page .rde-preview .MuiGrid-item:has(> .MuiPaper-root) {
+  width: 316px;
+  flex-basis: 316px;
+  max-width: 316px;
+}
+
+.page .rde-preview .page-item {
+  padding: 6px;
+}
+
+.page .rde-preview .page-link,
+.page .rde-preview .page-item.active .page-link {
+  background: transparent;
+  color: #8f8f8f;
+  border: 1px solid transparent;
+  border-radius: 40px !important;
+  min-width: 30px;
+  width: 30px;
+  height: 30px;
+  padding: 8.8px 0;
+  line-height: 10.944px;
+  font-size: 12.16px;
+  text-align: center;
+  box-shadow: none !important;
+}
+
+.page .rde-preview .page-link.prev,
+.page .rde-preview .page-link.next {
+  background: #ad7140;
+  border: 1px solid #ad7140;
+  color: #242322;
+}
+
+.page .rde-preview .page-link.first,
+.page .rde-preview .page-link.last,
+.page .rde-preview .page-item.active .page-link {
+  background: transparent;
+  color: #ad7140;
+  border: 1px solid #ad7140;
+}
+
+.page .rde-preview .page-link.first,
+.page .rde-preview .page-link.last {
+  border-radius: 40px !important;
+}
+
+.page .rde-editor-items-item,
+.page .rde-editor-items-item-text,
+.page .rde-editor-items-item-icon,
+.page .rde-editor-items-item-icon i,
+.rde-contextmenu .rde-editor-items-item,
+.rde-contextmenu .rde-editor-items-item-text,
+.rde-contextmenu .rde-editor-items-item-icon,
+.rde-contextmenu .rde-editor-items-item-icon i,
+.ant-menu-submenu-popup .rde-editor-items-item,
+.ant-menu-submenu-popup .rde-editor-items-item-text,
+.ant-menu-submenu-popup .rde-editor-items-item-icon,
+.ant-menu-submenu-popup .rde-editor-items-item-icon i {
+  color: rgba(0, 0, 0, 0.65);
+}
+
+body:has(.rde-main) .rde-contextmenu .ant-menu-submenu-title .ant-menu-title-content {
+  visibility: hidden;
+}
+
+body:has(.rde-main) .rde-contextmenu .ant-menu,
+body:has(.rde-main) .rde-contextmenu .ant-menu-item,
+body:has(.rde-main) .rde-contextmenu .ant-menu-submenu-title {
+  color: rgba(0, 0, 0, 0.65);
+  background: #fff;
+}
+
+body:has(.rde-main) .ant-menu-submenu-popup.ant-menu-submenu {
+  padding: 0 !important;
+  border-radius: 4px;
+  background: #fff;
+}
+
+body:has(.rde-main) .ant-menu-submenu-popup .ant-menu {
+  padding: 0 !important;
+  border-radius: 4px !important;
+  box-shadow: rgba(0, 0, 0, 0.15) 0px 2px 8px 0px !important;
+  background: #fff;
+  color: rgba(0, 0, 0, 0.65);
+}
+
+body:has(.rde-main) .ant-menu-submenu-popup .ant-menu-item {
+  width: 160px;
+  height: 40px;
+  margin: 4px 0 8px !important;
+  padding: 0 !important;
+  color: rgba(0, 0, 0, 0.65) !important;
+  line-height: 40px;
+}
+
+body:has(.rde-main) .ant-menu-submenu-popup .ant-menu-item:last-child {
+  margin: 4px 0 !important;
+}
+
+body:has(.rde-main) .ant-menu-submenu-popup .rde-editor-items-item {
+  width: 160px;
+}
+
+body:has(.rde-main) .rde-contextmenu .ant-menu-item {
+  width: 32px;
+  margin: 4px 0 8px !important;
+  padding: 0 16px !important;
+  color: rgba(0, 0, 0, 0.65) !important;
+  background: transparent;
+  overflow: hidden;
+}
+
+body:has(.rde-main) .rde-contextmenu .ant-menu-item:last-child {
+  margin: 4px 0 !important;
+}
+
+body:has(.rde-main) .rde-contextmenu .ant-menu-item .ant-menu-title-content {
+  visibility: hidden;
+}
+
+.page .rde-editor .ant-btn,
+.page .rde-editor-configurations .ant-btn,
+.page .rde-content-layout-title-action .ant-btn {
+  gap: 0;
+}
+
+.page .rde-editor-configurations .ant-upload-list-item,
+.page .rde-editor-configurations .ant-upload-list-item-name {
+  color: rgba(0, 0, 0, 0.65);
+}
+
+.page .rde-editor-configurations .ant-form-item-control span {
+  color: rgba(0, 0, 0, 0.65);
+}
+
+.page .rde-editor-configurations .ant-empty {
+  margin: 32px 0;
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.page .rde-editor-configurations .ant-empty-image {
+  height: 40px;
+  margin-bottom: 8px;
+}
+
+.page .rde-editor-configurations .ant-empty-description {
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 13.6px;
+  line-height: 20.8px;
+}
+
+.page .rde-canvas-toolbar .ant-btn,
+.page .rde-content-layout-title-action .ant-btn {
+  border: 0;
+  font-size: 16px;
+  line-height: 23.984px;
+  padding: 0;
+}
+
+.page .rde-canvas-toolbar-history .ant-btn {
+  font-size: 14px;
+  line-height: 20.986px;
+  padding: 0 15px;
+}
+
+.page .rde-editor-configurations .ant-upload-btn {
+  padding: 16px 0;
+}
+
+.page .rde-content-layout-title-content .ant-upload-text,
+.page .rde-content-layout-title p {
+  font-size: 13.6px;
+  line-height: 20.8px;
+}
+
+.page .rde-editor-configurations .ant-form-item-required::before,
+.page .rde-editor-configurations .ant-form-item-label > label.ant-form-item-required::before {
+  display: inline-block;
+  margin-right: 4px;
+  color: #f5222d;
+  font-size: 14px;
+  font-family: SimSun, sans-serif;
+  line-height: 1;
+  content: "*";
+}
+
+body:has(.rde-main) .modal .modal-content,
+body:has(.rde-main) .modal.rde-editor-modal .modal-content {
+  background: #242322;
+  color: #8f8f8f;
+  border: 0;
+  border-radius: 1.6px;
+  box-shadow: none;
+  font-family: Nunito, sans-serif;
+  font-size: 12.8px;
+}
+
+body:has(.rde-main) .modal .modal-header,
+body:has(.rde-main) .modal .modal-footer {
+  padding: 28px;
+  border-color: #424242;
+}
+
+body:has(.rde-main) .modal .modal-header {
+  border-bottom: 1px solid #424242;
+}
+
+body:has(.rde-main) .modal .modal-footer {
+  border-top: 1px solid #424242;
+}
+
+body:has(.rde-main) .modal .modal-body {
+  padding: 28px;
+  color: #8f8f8f;
+  font-family: Nunito, sans-serif;
+  font-size: 12.8px;
+}
+
+body:has(.rde-main) .modal .modal-title {
+  color: #8f8f8f;
+  font-family: Nunito, sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 36px;
+}
+
+body:has(.rde-main) .modal .modal-header .btn-close {
+  background: none;
+  filter: none;
+  opacity: 1;
+  width: auto;
+  height: auto;
+  padding: 16px;
+  margin: -16px -16px -16px auto;
+  color: #8f8f8f;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 24px;
+  border: 0;
+  box-shadow: none;
+}
+
+body:has(.rde-main) .modal .modal-header .btn-close::before {
+  content: "×";
+}
+
+body:has(.rde-main) .modal label,
+body:has(.rde-main) .modal .form-label {
+  color: #8f8f8f;
+  font-family: Nunito, sans-serif;
+  font-size: 12.8px;
+  font-weight: 400;
+}
+
+body:has(.rde-main) .modal label.mt-4 {
+  margin: 24px 0 8px;
+}
+
+body:has(.rde-main) .modal .text-danger {
+  color: #dc3545;
+}
+
+body:has(.rde-main) .modal .form-control,
+body:has(.rde-main) .modal input.form-control,
+body:has(.rde-main) .modal textarea.form-control {
+  background: #232223;
+  color: #3a3a3a;
+  border: 1px solid #424242;
+  border-radius: 16px;
+  font-family: Nunito, sans-serif;
+  font-size: 12.8px;
+  line-height: 12.8px;
+  padding: 8px 12px;
+  box-shadow: none;
+  height: auto;
+}
+
+body:has(.rde-main) .modal textarea.form-control {
+  line-height: 12.8px;
+  height: 44px;
+  min-height: 44px;
+}
+
+body:has(.rde-main) .modal .form-control::placeholder {
+  color: #6c757d;
+  opacity: 1;
+}
+
+body:has(.rde-main) .modal .form-control:focus {
+  background: #232223;
+  color: #3a3a3a;
+  border-color: #424242;
+  box-shadow: none;
+  outline: none;
+}
+
+body:has(.rde-main) .modal .btn-primary,
+body:has(.rde-main) .modal .btn-primary:hover,
+body:has(.rde-main) .modal .btn-primary:focus {
+  background-color: #ad7140;
+  border: 1px solid #ad7140;
+  color: #d0d0d0;
+  border-radius: 50px;
+  padding: 8px 20px;
+  font-family: Nunito, sans-serif;
+  font-size: 12.8px;
+  line-height: 19.2px;
+}
+
+body:has(.rde-main) .modal .btn-outline-primary,
+body:has(.rde-main) .modal .btn-outline-primary:hover,
+body:has(.rde-main) .modal .btn-outline-primary:focus {
+  background: transparent;
+  border: 1px solid #ad7140;
+  color: #ad7140;
+  border-radius: 50px;
+  padding: 8px 20px;
+  font-family: Nunito, sans-serif;
+  font-size: 12.8px;
+  line-height: 19.2px;
+}
+
+body:has(.rde-main) .modal .custom-control {
+  position: relative;
+  display: block;
+  min-height: 24px;
+  padding-left: 24px;
+}
+
+body:has(.rde-main) .modal .custom-control-input {
+  position: absolute;
+  left: 1px;
+  top: 3px;
+  z-index: 1;
+  width: 13px;
+  height: 13px;
+  opacity: 0;
+}
+
+body:has(.rde-main) .modal .custom-control-label {
+  position: relative;
+  display: inline-block;
+  margin: 0;
+  color: #8f8f8f;
+  font-size: 12.8px;
+  line-height: 24px;
+  cursor: default;
+}
+
+body:has(.rde-main) .modal .custom-control-label::before,
+body:has(.rde-main) .modal .custom-control-label::after {
+  content: "";
+  position: absolute;
+  top: 3.2px;
+  left: -24px;
+  display: block;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+
+body:has(.rde-main) .modal .custom-control-label::before {
+  border: 1px solid #696969;
+  border-radius: 50%;
+  background: transparent;
+}
+
+body:has(.rde-main) .modal .custom-radio .custom-control-input:checked ~ .custom-control-label::before {
+  background-color: #ad7140;
+  border: 1px solid #ad7140;
+}
+
+body:has(.rde-main) .modal .custom-radio .custom-control-input:checked ~ .custom-control-label::after {
+  background-image: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3E%3Ccircle r='3' fill='%23D0D0D0'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 16px 16px;
+}
+
+body:has(.rde-main) .modal .custom-checkbox .custom-control-label::before {
+  border-radius: 4px;
+}
+
+body:has(.rde-main) .modal .custom-checkbox .custom-control-input:checked ~ .custom-control-label::before {
+  background-color: #ad7140;
+  border: 1px solid #ad7140;
+}
+
+body:has(.rde-main) .modal .custom-checkbox .custom-control-input:checked ~ .custom-control-label::after {
+  background-image: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%23D0D0D0' d='M6.564.75l-3.59 3.612-1.538-1.55L0 4.26 2.974 7.25 8 2.193z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 16px 16px;
+}
+
+body:has(.rde-main) .modal .modal-footer > div {
+  margin: 0 4px 0 0;
+}
+
+body:has(.rde-main) .modal .modal-footer > .btn {
+  margin: 0 0 0 4px;
+}
+
+body:has(.rde-main) .modal .btn-secondary,
+body:has(.rde-main) .modal .btn-secondary:hover,
+body:has(.rde-main) .modal .btn-secondary:focus {
+  border: 1px solid #aa4f43;
+  border-radius: 50px;
+  padding: 8px 20px;
+  font-family: Nunito, sans-serif;
+  font-size: 12.8px;
+  line-height: 19.2px;
+  box-shadow: none;
+}
+
+body:has(.rde-main) .modal .rc-slider {
+  position: relative;
+  height: 14px;
+  padding: 5px 0;
+  touch-action: none;
+}
+
+body:has(.rde-main) .modal .rc-slider.mb-5 {
+  margin-bottom: 32px !important;
+}
+
+body:has(.rde-main) .modal .rc-slider-rail,
+body:has(.rde-main) .modal .rc-slider-track,
+body:has(.rde-main) .modal .rc-slider-step {
+  position: absolute;
+  height: 7px !important;
+  border-radius: 6px;
+}
+
+body:has(.rde-main) .modal .rc-slider-rail {
+  width: 100%;
+  border: 1px solid #424242 !important;
+  background: #242322 !important;
+}
+
+body:has(.rde-main) .modal .rc-slider-track {
+  background: #ad7140 !important;
+}
+
+body:has(.rde-main) .modal .rc-slider-handle {
+  position: absolute;
+  width: 20px !important;
+  height: 20px !important;
+  margin-top: -7px !important;
+  border-radius: 20px !important;
+  background: #242322 !important;
+  border: 1px solid #424242 !important;
+  box-shadow: none !important;
+  cursor: default !important;
+}
+
+body:has(.rde-main) .modal .rc-slider-tooltip {
+  background: #232223 !important;
+  color: #8f8f8f !important;
+  border: 1px solid #424242 !important;
+  border-radius: 1.6px !important;
+  text-align: center !important;
+  top: 21px !important;
+  padding: 5px !important;
+  transform: translateX(-50%) !important;
+  font-size: 12.8px;
+  line-height: 19.2px;
+}
+
+body:has(.rde-main) .modal .has-top-label {
+  display: block;
+  position: relative;
+}
+
+body:has(.rde-main) .modal .has-top-label label {
+  position: absolute;
+  top: 11.2px;
+  left: 12px;
+  z-index: 3;
+  color: rgba(143, 143, 143, 0.7);
+  font-size: 12.16px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 0 1px;
+}
+
+body:has(.rde-main) .modal .react-tagsinput {
+  background: #232223 !important;
+  border: 1px solid #424242 !important;
+  color: #8f8f8f;
+  min-height: calc(3.2rem + 2px);
+  padding: 27.2px 12px 8px;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+body:has(.rde-main) .modal .react-tagsinput-input {
+  background: transparent;
+  color: #777777;
+  font-size: 12.8px;
+  line-height: 12.8px;
+  padding: 2px 0;
+  margin: 0;
+  width: 80px;
+  height: auto;
+}
+
+body:has(.rde-main) .ant-popconfirm .ant-popover-inner {
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: rgba(0, 0, 0, 0.15) 0 2px 8px 0;
+  padding: 0;
+  color: rgba(0, 0, 0, 0.65);
+  font-family: Nunito, sans-serif;
+  font-size: 14px;
+}
+
+body:has(.rde-main) .ant-popconfirm .ant-popover-inner-content {
+  padding: 0;
+  color: rgba(0, 0, 0, 0.65);
+}
+
+body:has(.rde-main) .ant-popconfirm .ant-popconfirm-inner-content {
+  padding: 12px 16px;
+  color: rgba(0, 0, 0, 0.65);
+}
+
+body:has(.rde-main) .ant-popconfirm .ant-popconfirm-message {
+  margin: 0;
+  padding: 4px 0 12px;
+}
+
+body:has(.rde-main) .ant-popconfirm .ant-popconfirm-buttons {
+  margin: 0 0 4px;
+}
+
+body:has(.rde-main) .ant-popconfirm .ant-popconfirm-message-icon,
+body:has(.rde-main) .ant-popconfirm .ant-popconfirm-message-icon .anticon {
+  font-size: 14px;
+  width: 14px;
+  height: 14px;
+  line-height: 14px;
+}
+
+body:has(.rde-main) .ant-popconfirm .ant-popconfirm-message-icon .anticon svg {
+  width: 14px;
+  height: 14px;
+}
+
+body:has(.rde-main) .ant-popconfirm .ant-popconfirm-message-title,
+body:has(.rde-main) .ant-popconfirm .ant-popover-message-title {
+  visibility: hidden;
+}
+
+body:has(.rde-main) .ant-popconfirm .ant-btn {
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-family: Nunito, sans-serif;
+}
+
+body:has(.rde-main) .ant-popconfirm .ant-btn-default {
+  background: #fff;
+  border: 1px solid #d9d9d9;
+  color: rgba(0, 0, 0, 0.65);
+}
+
+body:has(.rde-main) .ant-popconfirm .ant-btn-primary {
+  background: #ad7140;
+  border: 1px solid #ad7140;
+  color: #fff;
+}
+
+body:has(.rde-main) .ant-tooltip {
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(0, 0, 0, 0.65);
+  font-family: Nunito, sans-serif;
+}
+
+body:has(.rde-main) .ant-tooltip .ant-tooltip-inner {
+  min-width: 30px;
+  min-height: 32px;
+  padding: 6px 8px;
+  color: #fff;
+  text-align: left;
+  background-color: rgba(0, 0, 0, 0.75);
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  font-family: Nunito, sans-serif;
+  font-size: 14px;
+}
+
+body:has(.rde-main) .ant-tooltip .ant-tooltip-arrow::before,
+body:has(.rde-main) .ant-tooltip .ant-tooltip-arrow::after,
+body:has(.rde-main) .ant-tooltip .ant-tooltip-arrow-content {
+  background: rgba(0, 0, 0, 0.75) !important;
+}
+
+body:has(.rde-main) .modal .react-tagsinput-tag {
+  background: #ad7140 !important;
+  border: 0 !important;
+  border-radius: 15px !important;
+  padding: 0 10px !important;
+  color: #ffffff !important;
+  font-size: 12px !important;
+}
+
+body:has(.rde-main) .modal-backdrop {
+  background: #000;
+}
+
+body:has(.rde-main) .modal a {
+  color: #8f8f8f !important;
+  text-decoration: none;
+  font-family: Nunito, sans-serif;
+  font-size: 12.8px;
+}
+
+body:has(.rde-main) .modal .rc-switch.custom-switch {
+  display: block !important;
+  position: relative;
+  background: #424242 !important;
+  width: 58px !important;
+  height: 27px !important;
+  border: 1px solid #424242 !important;
+  border-radius: 20px;
+}
+
+body:has(.rde-main) .modal .rc-switch.custom-switch::after {
+  content: " ";
+  position: absolute;
+  width: 18px !important;
+  height: 18px !important;
+  top: 3px !important;
+  left: 2px;
+  margin-left: 3px !important;
+  border-radius: 50%;
+  background: #242322 !important;
+  box-shadow: none !important;
+}
+
+body:has(.rde-main) .modal .rc-switch.custom-switch.rc-switch-checked {
+  background: #ad7140 !important;
+  border: 1px solid #ad7140 !important;
+}
+
+body:has(.rde-main) .modal .rc-switch.custom-switch.rc-switch-checked::after {
+  left: 30px !important;
+}
+
+

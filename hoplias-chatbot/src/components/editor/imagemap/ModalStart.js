@@ -24,6 +24,21 @@ const initialState = {
     description: ''
   };
 
+const EditorRadio = ({ id, name, label, checked, onClick }) => (
+    <div className="custom-radio custom-control">
+        <input
+            type="radio"
+            id={id}
+            name={name}
+            className="custom-control-input"
+            checked={checked}
+            onChange={() => {}}
+            onClick={onClick}
+        />
+        <label className="custom-control-label" htmlFor={id}>{label}</label>
+    </div>
+);
+
 const ModalStart = (props) => {
     const intl = useIntl();
     const dispatch = useDispatch();
@@ -283,7 +298,7 @@ const ModalStart = (props) => {
       }
 
     return (
-        <Modal show={props.showModal } onHide={props.handleClose} size='xl'>
+        <Modal show={props.showModal } onHide={props.handleClose} size='xl' className="rde-editor-modal">
             <Modal.Header closeButton>
                 <Modal.Title>
                     <IntlMessages id="kariotype.title-form" />
@@ -358,24 +373,21 @@ const ModalStart = (props) => {
               <Label className="mt-4">
                 <IntlMessages id="kariotype.label-specie" />
               </Label>
-              <Input
-                type="radio"
+              <EditorRadio
                 id="specie1"
                 name="specieType"
                 label={intl.messages['kariotype.specie.animals']}
                 checked={state.specieType === 'ANIMALS'}
                 onClick={() => handleInputChange('specieType', 'ANIMALS')}
               />
-              <Input
-                type="radio"
+              <EditorRadio
                 id="specie2"
                 name="specieType"
                 label={intl.messages['kariotype.specie.human']}
                 checked={state.specieType === 'HUMANS'}
                 onClick={() => handleInputChange('specieType', 'HUMANS')}
               />
-              <Input
-                type="radio"
+              <EditorRadio
                 id="specie3"
                 name="specieType"
                 label={intl.messages['kariotype.specie.plants']}
@@ -385,32 +397,28 @@ const ModalStart = (props) => {
               <Label className="mt-4">
                 <IntlMessages id="kariotype.label-order-type" />
               </Label>
-              <Input
-                type="radio"
+              <EditorRadio
                 id="order1"
                 name="ordenationType"
                 label={intl.messages['kariotype.ordenation.size']}
                 checked={state.ordenationType === 'SIZE'}
                 onClick={() => handleInputChange('ordenationType', 'SIZE')}
               />
-              <Input
-                type="radio"
+              <EditorRadio
                 id="order2"
                 name="ordenationType"
                 label={intl.messages['kariotype.ordenation.class-size']}
                 checked={state.ordenationType === 'CLASS_SIZE'}
                 onClick={() => handleInputChange('ordenationType', 'CLASS_SIZE')}
               />
-              <Input
-                type="radio"
+              <EditorRadio
                 id="order3"
                 name="ordenationType"
                 label={intl.messages['kariotype.ordenation.index-centromeric']}
                 checked={state.ordenationType === 'INDEX_CENTROMERIC'}
                 onClick={() => handleInputChange('ordenationType', 'INDEX_CENTROMERIC')}
               />
-              <Input
-                type="radio"
+              <EditorRadio
                 id="order4"
                 name="ordenationType"
                 label={intl.messages['kariotype.ordenation.class-index-centromeric']}
