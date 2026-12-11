@@ -11,7 +11,8 @@ from .controllers import (
     invitation_controller,
     notification_controller,
     proxygtw_controller,
-    proxyai_controller
+    proxyai_controller,
+    admin_controller,
 )
 
 api_router = APIRouter()
@@ -74,6 +75,12 @@ api_router.include_router(
   proxygtw_controller.router,
   prefix="/analyze-chromosome",
   tags=["Process CNN ML"]
+)
+
+api_router.include_router(
+  admin_controller.router,
+  prefix="/admin",
+  tags=["Admin"]
 )
 
 # api_router.include_router(
