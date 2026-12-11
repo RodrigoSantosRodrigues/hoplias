@@ -26,7 +26,13 @@ from ..infra.base.client_zohomail import ClientZoho
 from ..infra.base.client_google_auth import ClientGoogleAuth
 from ..domain.enums.messages_enum import MessagesEnum
 from ..domain.enums.rules_enum import RolesEnum
-from ..helpers.utils import generate_hash, verify_password, generate_code, to_boolean
+from ..helpers.utils import (
+  generate_hash,
+  verify_password,
+  generate_code,
+  to_boolean,
+  is_blocked_login_email,
+)
 from ..helpers.mappers import FileManagerMappers
 
 
@@ -39,6 +45,12 @@ async def create_token(
     return {
       'error': True,
       'message': MessagesEnum.EMPTY_FIELD_LOGIN
+    }
+
+  if is_blocked_login_email(data.email):
+    return {
+      'error': True,
+      'message': MessagesEnum.LOGIN_EMAIL_NOT_ALLOWED
     }
 
   user_repository = UserRepository(db)

@@ -134,7 +134,7 @@ services:
 
   hoplias-gateway:
     container_name: hoplias-gateway
-    image: python:3.9
+    image: hoplias-gateway:local
     build:
       context: ./gateway
       dockerfile: Dockerfile
@@ -165,7 +165,7 @@ services:
 
   hoplias-api-service:
     container_name: hoplias-api-service
-    image: python:3.9
+    image: hoplias-api-service:local
     build:
       context: ./api-service
       dockerfile: Dockerfile
@@ -199,7 +199,7 @@ services:
 
   hoplias-segmentation:
     container_name: hoplias-segmentation
-    image: python:3.9
+    image: hoplias-segmentation:local
     build:
       context: ./segmentation
       dockerfile: Dockerfile
@@ -232,7 +232,7 @@ services:
 
   hoplias-classification:
     container_name: hoplias-classification
-    image: python:3.9
+    image: hoplias-classification:local
     build:
       context: ./classification
       dockerfile: Dockerfile
@@ -270,7 +270,7 @@ services:
   
   hoplias-ideogram:
     container_name: hoplias-ideogram
-    image: python:3.9
+    image: hoplias-ideogram:local
     build:
       context: ./ideogram
       dockerfile: Dockerfile

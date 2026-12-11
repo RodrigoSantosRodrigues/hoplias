@@ -53,6 +53,69 @@ def to_boolean(value):
       return value == 1
   return False
 
+
+# Desktop/default account and known disposable/test email providers.
+BLOCKED_LOGIN_EMAILS = {
+  'default@mail.com',
+}
+
+BLOCKED_LOGIN_EMAIL_DOMAINS = {
+  'mailinator.com',
+  'mailinator.net',
+  'mailinator.org',
+  'guerrillamail.com',
+  'guerrillamail.info',
+  'guerrillamail.biz',
+  'guerrillamail.de',
+  'guerrillamail.net',
+  'guerrillamail.org',
+  'sharklasers.com',
+  'grr.la',
+  '10minutemail.com',
+  '10minutemail.net',
+  'tempmail.com',
+  'temp-mail.org',
+  'temp-mail.io',
+  'throwaway.email',
+  'yopmail.com',
+  'yopmail.fr',
+  'trashmail.com',
+  'trashmail.de',
+  'getnada.com',
+  'mailnesia.com',
+  'maildrop.cc',
+  'discard.email',
+  'fakeinbox.com',
+  'tempail.com',
+  'mohmal.com',
+  'emailondeck.com',
+  'mintemail.com',
+  'mailcatch.com',
+  'mytemp.email',
+  'tmpmail.org',
+  'tmpmail.net',
+  'ethereal.email',
+}
+
+
+def is_blocked_login_email(email: str) -> bool:
+  if not email or not isinstance(email, str):
+    return False
+
+  normalized = email.strip().lower()
+  if normalized in BLOCKED_LOGIN_EMAILS:
+    return True
+
+  if '@' not in normalized:
+    return False
+
+  domain = normalized.rsplit('@', 1)[-1]
+  if domain in BLOCKED_LOGIN_EMAIL_DOMAINS:
+    return True
+
+  # Catch subdomains of blocked providers (e.g. inbox.mailinator.com).
+  return any(domain.endswith('.' + blocked) for blocked in BLOCKED_LOGIN_EMAIL_DOMAINS)
+
 def clean_base64(image_data):
   if image_data.startswith("data:image"):
     image_data = image_data.split(",")[1]

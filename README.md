@@ -292,11 +292,11 @@ API_PUBLIC_PORT=8005
 API_PUBLIC_BASE_URL=
 APP_PLATFORM_HOST=http://localhost:3001
 PUBLIC_DOMAIN=
-DESKTOP_MODE_AUTH=false
+DESKTOP_MODE_AUTH=true
 docker compose -f docker-compose.gui.yml up -d --build
 ```
 
-Open http://localhost:3001. The desktop entry, matching the Electron client, is http://localhost:3001/user/login?client_mode=desktop. Without that query the login stays in browser mode, and the API address is still the one configured above. Change the variables and recreate the proxy to point at another API. There is no GUI image to rebuild:
+Open http://localhost:3001. Browser login uses `/user/auth` (email and password). `DESKTOP_MODE_AUTH=true` blocks `/user/auth-desktop`, so the Electron quick-login (`?client_mode=desktop`, default `default@mail.com` / `root`) is rejected. Set `DESKTOP_MODE_AUTH=false` only when you intentionally want that desktop endpoint. Change the variables and recreate the proxy to point at another API. There is no GUI image to rebuild:
 
 ```bash
 API_PUBLIC_HOST=api.example.com API_PUBLIC_PORT=8443 docker compose -f docker-compose.gui.yml up -d nginx-gui
@@ -310,12 +310,12 @@ API_PUBLIC_BASE_URL=/api/v1
 APP_PLATFORM_HOST=https://lab.example.com
 PUBLIC_DOMAIN=lab.example.com
 ENV=production
-DESKTOP_MODE_AUTH=false
+DESKTOP_MODE_AUTH=true
 ```
 
 `docker-compose.gui.yml` only runs `nginx-gui`. It joins the network from the other compose file (`hoplias_custom_network`, override with `HOPLIAS_NETWORK`) so `/api/` can reach `hoplias-api-service`. The proxy listens on `127.0.0.1:3001` and on `${GUI_PROXY_PORT:-8080}` (and 8443 for TLS). Point DNS at the host. Create `config/letsencrypt` before the first start (`mkdir -p config/letsencrypt`). On a server, set `LETSENCRYPT_DIR=/etc/letsencrypt`. When that directory contains `live/${PUBLIC_DOMAIN}/fullchain.pem` and `privkey.pem`, the proxy also listens on 443. This virtual host serves only `/` (GUI) and `/api/` (API, prefix kept). It does not expose Portainer, Grafana, Graylog, RabbitMQ, or the Docker socket.
 
-`APP_PLATFORM_HOST` is also the origin used in account emails. In `ENV=production` the API allows that origin plus `ALLOWED_IP_HOST` and the local GUI ports. The existing desktop clients stay allowed as well: `https://eloquent-monstera-5ebcf7.netlify.app`, any `https://*.netlify.app` origin, and localhost. `DESKTOP_MODE_AUTH` stays `false` on a server.
+`APP_PLATFORM_HOST` is also the origin used in account emails. In `ENV=production` the API allows that origin plus `ALLOWED_IP_HOST` and the local GUI ports. CORS still allows the published GUI origins (`https://eloquent-monstera-5ebcf7.netlify.app`, `https://*.netlify.app`, localhost). Keep `DESKTOP_MODE_AUTH=true` on a server so only normal API login (`/user/auth`) is accepted; `/user/auth-desktop` returns not found.
 
 ### Generate build unified
 `docker build -f Dockerfile.unified -t hoplias-toolkit-v1.0.0-alpha-1 .`
