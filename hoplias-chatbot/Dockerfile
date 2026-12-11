@@ -9,9 +9,11 @@ RUN pnpm install --frozen-lockfile
 
 COPY . .
 
+ARG NEXT_PUBLIC_API_SERVICE=http://localhost:8005/api/v1
+ENV NEXT_PUBLIC_API_SERVICE=$NEXT_PUBLIC_API_SERVICE
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN pnpm build
 
-EXPOSE 3002
+EXPOSE 3001
 
 CMD ["pnpm", "start"]

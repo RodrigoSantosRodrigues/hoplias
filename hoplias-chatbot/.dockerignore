@@ -1,0 +1,9 @@
+node_modules
+.next
+.pnpm-store
+product-src
+.git
+.env
+.env.local
+.env*.local
+npm-debug.log

@@ -54,7 +54,7 @@ export const register = async (
   formData: FormData,
 ): Promise<RegisterActionState> => {
   try {
-    authFormSchema.parse({
+    const validatedData = authFormSchema.parse({
       email: formData.get('email'),
       password: formData.get('password'),
     });

@@ -2,7 +2,8 @@ import { streamObject, tool, type UIMessageStreamWriter } from 'ai';
 import { z } from 'zod';
 import type { Session } from 'next-auth';
 import type { ChatMessage } from '@/lib/types';
-import { generateUUID, renderChromosomesToCanvas } from '@/lib/utils';
+import { generateUUID } from '@/lib/utils';
+import { renderChromosomesToCanvas } from '@/lib/render-chromosomes';
 import { getDocumentById, saveMessages } from '@/lib/db/queries';
 import type { Suggestion } from '@/lib/db/schema';
 
@@ -219,12 +220,6 @@ export const requestSegmentation = ({ apiToken, session, dataStream }: requestSe
     title: z.string(),
     kind: z.enum(artifactKinds),
     message: z.string(),
-    uiAction: z.object({
-      id: z.string(),
-      karyotypeId: z.string().optional(),
-      ideogramId: z.string().optional(),
-      step: z.string().optional(),
-    }).optional(),
   }),
   execute: async ({ 
     urlImage,
@@ -415,8 +410,7 @@ export const requestPreClassification= ({ apiToken }: requestHopliasApiProps) =>
     );
 
     const karioData = response.data;
-    const karyotypeId = karioData?.data?.properties?.id || karioData?.data?.id || (properties as { id?: string })?.id;
-    return attachUi(karioData, { id: 'karyotype.classification', karyotypeId, step: 'classification' });
+    return attachUi(karioData, { id: 'karyotype.classification', karyotypeId: (properties as { id?: string })?.id, step: 'classification' });
   },
 });
 
@@ -437,8 +431,7 @@ export const requestClassification= ({ apiToken }: requestHopliasApiProps) => to
     );
 
     const karioData = await response.data;
-    const karyotypeId = karioData?.data?.properties?.id || karioData?.data?.id || (properties as { id?: string })?.id;
-    return attachUi(karioData, { id: 'karyotype.classification', karyotypeId, step: 'classification' });
+    return attachUi(karioData, { id: 'karyotype.classification', karyotypeId: (properties as { id?: string })?.id, step: 'classification' });
   },
 });
 

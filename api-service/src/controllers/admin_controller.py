@@ -65,6 +65,8 @@ def _rabbit_auth():
 
 def _rabbit_base():
     host = os.getenv("RABBIT_HOST") or "hoplias-rabbitmq"
+    if host in ("localhost", "127.0.0.1"):
+        host = "hoplias-rabbitmq"
     port = os.getenv("RABBIT_MANAGEMENT_PORT") or "15672"
     return f"http://{host}:{port}"
 

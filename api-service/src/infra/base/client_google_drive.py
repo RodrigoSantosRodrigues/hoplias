@@ -22,10 +22,15 @@ class ClientGoogleDrive():
         self.user_credentials = user_credentials
         self._cache = None
         
+        self.service = None
         if self.user_credentials:
             self._load_user_credentials()
         else:
-            self._get_credentials()
+            try:
+                self._get_credentials()
+            except Exception:
+                logging.exception("Google Drive credentials are unavailable")
+                self.service = None
 
     def _get_credentials(self):
         """Carrega credenciais diretamente de env vars"""

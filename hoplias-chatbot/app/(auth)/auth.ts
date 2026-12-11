@@ -67,5 +67,5 @@ export const {
 export async function auth() {
   const hopliasSession = await hopliasAuth();
   if (hopliasSession) return hopliasSession;
-  return nextAuth.auth();
+  return null;
 }

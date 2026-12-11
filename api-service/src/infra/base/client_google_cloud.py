@@ -16,7 +16,12 @@ class ClientGoogleCloudStorage:
         self._cache = None
         self._client = None
         self._bucket = None
-        self._setup_client()
+        try:
+            self._setup_client()
+        except Exception:
+            logging.exception("Google Cloud credentials are unavailable")
+            self._client = None
+            self._bucket = None
 
     def _setup_client(self):
         credentials_info = {

@@ -438,24 +438,34 @@ services:
     networks:
       - custom_network
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hoplias -d hoplias_chatbot"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
 
   hoplias-chatbot:
     container_name: hoplias-chatbot
     build:
       context: ./hoplias-chatbot
       dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_SERVICE: http://localhost:8005/api/v1
     ports:
-      - "3002:3002"
+      - "3001:3001"
     environment:
       POSTGRES_URL: postgres://hoplias:hoplias@hoplias-chatbot-postgres:5432/hoplias_chatbot
       AUTH_SECRET: ${AUTH_SECRET:-hoplias-chatbot-local-secret}
       JWT_SIGNATURE_TOKEN: ${JWT_SIGNATURE_TOKEN}
       HOPLIAS_API_HOST: http://hoplias-api-service:8005/api/v1
-      HOPLIAS_GUI_ORIGIN: http://localhost:3001
-      XAI_API_KEY: ${AI_GPT_API_KEY:-}
+      NEXT_PUBLIC_API_SERVICE: http://localhost:8005/api/v1
+      XAI_API_KEY: ${XAI_API_KEY:-${AI_GPT_API_KEY:-}}
+      AUTH_TRUST_HOST: "true"
     depends_on:
-      - hoplias-chatbot-postgres
-      - hoplias-api-service
+      hoplias-chatbot-postgres:
+        condition: service_healthy
+      hoplias-api-service:
+        condition: service_started
     networks:
       - custom_network
     restart: unless-stopped

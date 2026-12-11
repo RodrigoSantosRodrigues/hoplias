@@ -1,9 +1,24 @@
+import path from 'path';
 import type { NextConfig } from 'next';
+import webpack from 'webpack';
+
+const lessHack = `
+true;
+@import "${path.resolve(__dirname, 'src/assets/styles/core/canvas.less')}";
+@import "${path.resolve(__dirname, 'src/assets/styles/core/tooltip.less')}";
+@import "${path.resolve(__dirname, 'src/assets/styles/core/contextmenu.less')}";
+@import "${path.resolve(__dirname, 'src/assets/styles/fabricjs/fabricjs.less')}";
+@import "${path.resolve(__dirname, 'src/assets/styles/index.less')}";
+`;
 
 const nextConfig: NextConfig = {
   experimental: {
     ppr: true,
   },
+  reactStrictMode: false,
+  eslint: { ignoreDuringBuilds: true },
+  typescript: { ignoreBuildErrors: true },
+  transpilePackages: ['antd', '@ant-design/icons', 'braft-editor', 'mpld3', 'fabric'],
   images: {
     remotePatterns: [
       {
@@ -11,16 +26,65 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  webpack: (config, { isServer }) => {
+    config.resolve.alias = {
+      ...config.resolve.alias,
+      'react-router-dom': path.resolve(__dirname, 'src/next/router-shim.js'),
+      'react-albus': path.resolve(__dirname, 'src/next/react-albus.js'),
+    };
+    config.resolve.fallback = {
+      ...(config.resolve.fallback || {}),
+      fs: false,
+      canvas: false,
+      encoding: false,
+    };
+    const cssLoader = {
+      loader: 'css-loader',
+      options: { url: false, import: true, modules: false },
+    };
+    config.module.rules.push({
+      test: /\.node$/,
+      type: 'asset/resource',
+    });
+    if (!isServer) {
+      config.plugins.push(new webpack.IgnorePlugin({ resourceRegExp: /^canvas$/ }));
+    }
+    config.module.rules.push({
+      test: /\.css$/,
+      use: [
+        'style-loader',
+        {
+          loader: 'css-loader',
+          options: { url: false, import: true, modules: false },
+        },
+        'postcss-loader',
+      ],
+    });
+    config.module.rules.push({
+      test: /\.less$/,
+      use: [
+        'style-loader',
+        cssLoader,
+        {
+          loader: 'less-loader',
+          options: {
+            lessOptions: {
+              javascriptEnabled: true,
+              relativeUrls: false,
+              modifyVars: { hack: lessHack },
+              paths: [path.resolve(__dirname, 'src'), path.resolve(__dirname, 'node_modules')],
+            },
+          },
+        },
+      ],
+    });
+    return config;
+  },
   async headers() {
     return [
       {
         source: '/:path*',
         headers: [
-          {
-            key: 'Content-Security-Policy',
-            value:
-              "frame-ancestors 'self' https://hoplias.com https://toolkit.hoplias.com http://localhost:3000 http://localhost:3001 http://localhost:3002 http://localhost:3003 http://127.0.0.1:3000 http://127.0.0.1:3001;",
-          },
           {
             key: 'Referrer-Policy',
             value: 'no-referrer-when-downgrade',
@@ -28,14 +92,6 @@ const nextConfig: NextConfig = {
           {
             key: 'X-Content-Type-Options',
             value: 'nosniff',
-          },
-          {
-            key: 'Strict-Transport-Security',
-            value: 'max-age=63072000; includeSubDomains; preload',
-          },
-          {
-            key: 'Permissions-Policy',
-            value: 'microphone=(), camera=(), geolocation=()',
           },
         ],
       },

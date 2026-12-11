@@ -16,7 +16,8 @@ import { unstable_serialize } from 'swr/infinite';
 import { getChatHistoryPaginationKey } from './sidebar-history';
 import { toast } from './toast';
 import type { Session } from 'next-auth';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { hrefForUiAction } from '@/src/next/ui-actions';
 import { useChatVisibility } from '@/hooks/use-chat-visibility';
 import { useAutoResume } from '@/hooks/use-auto-resume';
 import { ChatSDKError } from '@/lib/errors';
@@ -94,10 +95,24 @@ export function Chat({
     },
   });
 
+  const router = useRouter();
   const searchParams = useSearchParams();
   const query = searchParams.get('query');
 
   const [hasAppendedQuery, setHasAppendedQuery] = useState(false);
+
+  useEffect(() => {
+    const last = messages.at(-1);
+    if (!last) return;
+    const match = JSON.stringify(last).match(/"uiAction":(\{[^{}]+\})/);
+    if (!match) return;
+    try {
+      const href = hrefForUiAction(JSON.parse(match[1]));
+      if (href) router.push(href);
+    } catch {
+      return;
+    }
+  }, [messages, router]);
 
   useEffect(() => {
     if (query && !hasAppendedQuery) {

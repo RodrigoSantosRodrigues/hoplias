@@ -4,11 +4,18 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import { ThemeProvider } from '@/components/theme-provider';
 
 import './globals.css';
+import './product.css';
+import 'bootstrap/dist/css/bootstrap.min.css';
+import 'mediaelement/build/mediaelementplayer.min.css';
+import 'rc-slider/assets/index.css';
+import 'braft-editor/dist/index.css';
+import 'react-datepicker/dist/react-datepicker.css';
 import { SessionProvider } from 'next-auth/react';
+import Providers from './product/providers';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://chat.vercel.ai'),
-  title: 'Hoplias Next.js Chatbot Template',
+  title: 'Hoplias',
   description: 'Hoplias Next.js chatbot template using the AI SDK.',
 };
 
@@ -61,7 +68,7 @@ export default async function RootLayout({
       // prop is necessary to avoid the React hydration mismatch warning.
       // https://github.com/pacocoursey/next-themes?tab=readme-ov-file#with-app
       suppressHydrationWarning
-      className={`${geist.variable} ${geistMono.variable}`}
+      className={`${geist?.variable ?? ''} ${geistMono?.variable ?? ''}`}
     >
       <head>
         <script
@@ -78,7 +85,9 @@ export default async function RootLayout({
           disableTransitionOnChange
         >
           <Toaster position="top-center" />
-          <SessionProvider>{children}</SessionProvider>
+          <SessionProvider>
+            <Providers>{children}</Providers>
+          </SessionProvider>
         </ThemeProvider>
       </body>
     </html>

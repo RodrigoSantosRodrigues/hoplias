@@ -1,7 +1,7 @@
 import { createHash } from 'crypto';
-import { jwtVerify } from 'jose';
 import { headers } from 'next/headers';
 import { ensureApiUser } from '@/lib/db/queries';
+import { decodeHs256 } from './jwt';
 
 export function localIdFromApiUser(apiUserId: string) {
   const hash = createHash('sha256').update(`hoplias:${apiUserId}`).digest('hex');
@@ -12,8 +12,8 @@ export async function sessionFromBearer(token: string) {
   const secret = process.env.JWT_SIGNATURE_TOKEN;
   if (!secret || !token) return null;
   try {
-    const { payload } = await jwtVerify(token, new TextEncoder().encode(secret));
-    const apiUserId = String(payload.sub || '');
+    const payload = decodeHs256(token, secret);
+    const apiUserId = String(payload?.sub || '');
     if (!apiUserId) return null;
     const id = localIdFromApiUser(apiUserId);
     await ensureApiUser({ id, apiUserId });

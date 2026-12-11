@@ -120,8 +120,11 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
     : false;
 
   const handleDelete = async () => {
+    const raw = typeof window !== 'undefined' ? localStorage.getItem('data_user') : null;
+    const token = raw ? JSON.parse(raw)?.token : '';
     const deletePromise = fetch(`/api/chat?id=${deleteId}`, {
       method: 'DELETE',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
 
     toast.promise(deletePromise, {
@@ -144,7 +147,7 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
     setShowDeleteDialog(false);
 
     if (deleteId === id) {
-      router.push('/');
+      router.push('/chat');
     }
   };
 

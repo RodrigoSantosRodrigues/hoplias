@@ -9,6 +9,7 @@ import {
 import { auth, type UserType } from '@/app/(auth)/auth';
 import { type RequestHints, systemPrompt } from '@/lib/ai/prompts';
 import {
+  getUserById,
   createStreamId,
   deleteChatById,
   getChatById,
@@ -16,10 +17,15 @@ import {
   getMessagesByChatId,
   saveChat,
   saveMessages,
+  createHopliasApiServiceToken,
+  getHopliasApiServiceToken,
+  updateHopliasApiServiceTokenByUserId
 } from '@/lib/db/queries';
 import { 
   convertToUIMessages, 
   generateUUID, 
+  checkRenewHopliasApiServiceToken, 
+  calculateExpirationDate,
 } from '@/lib/utils';
 import { generateTitleFromUserMessage } from '../../actions';
 import { createDocument } from '@/lib/ai/tools/create-document';
@@ -43,6 +49,7 @@ import {
 } from '@/lib/ai/tools/request-kariotypes';
 import { getWeather } from '@/lib/ai/tools/get-weather';
 import { isProductionEnvironment } from '@/lib/constants';
+import { requestHopliasApiServiceToken } from '@/lib/services/user-service';
 import { myProvider } from '@/lib/ai/providers';
 import { entitlementsByUserType } from '@/lib/ai/entitlements';
 import { postRequestBodySchema, type PostRequestBody } from './schema';
@@ -281,6 +288,33 @@ export async function POST(request: Request) {
       return error.toResponse();
     }
   }
+}
+
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const id = searchParams.get('id');
+
+  if (!id) {
+    return new ChatSDKError('bad_request:api').toResponse();
+  }
+
+  const session = await auth();
+
+  if (!session?.user) {
+    return new ChatSDKError('unauthorized:chat').toResponse();
+  }
+
+  const chat = await getChatById({ id });
+  if (!chat) {
+    return Response.json({ messages: [] });
+  }
+
+  if (chat.userId !== session.user.id) {
+    return new ChatSDKError('forbidden:chat').toResponse();
+  }
+
+  const messagesFromDb = await getMessagesByChatId({ id });
+  return Response.json({ messages: convertToUIMessages(messagesFromDb), chat });
 }
 
 export async function DELETE(request: Request) {
