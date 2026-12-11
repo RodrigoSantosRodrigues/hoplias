@@ -13,6 +13,7 @@ dist
 .tox
 .env
 .env.example
+!hoplias-chatbot/.env.example
 .env-dev
 
 ## flask python
@@ -41,6 +42,8 @@ htmlcov/
 # Dependency directories
 node_modules/
 lib/
+!hoplias-chatbot/lib/
+!hoplias-chatbot/lib/**
 .vscode/
 
 package-lock.json
