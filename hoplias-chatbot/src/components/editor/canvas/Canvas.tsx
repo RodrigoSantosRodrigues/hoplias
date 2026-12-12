@@ -8,7 +8,7 @@ import union from 'lodash/union';
 import { Handler } from './handlers';
 import { HandlerOptions } from './handlers/Handler';
 import { FabricCanvas } from './utils';
-import { isDarkTheme } from '../../../helpers/Utils';
+import { editorPalette } from '../../../helpers/Utils';
 
 
 const defaultCanvasOption = {
@@ -17,7 +17,7 @@ const defaultCanvasOption = {
 	height: 1536,
 	selection: true,
 	defaultCursor: 'default',
-	backgroundColor: isDarkTheme() === true ? '#2d2c2b' : '#f3f3f3',
+	backgroundColor: editorPalette().bg,
 	dropOnTop: false,
 };
 
@@ -64,7 +64,7 @@ class Canvas extends Component<CanvasProps> {
 		minZoom: 30,
 		maxZoom: 300,
 		propertiesToInclude: defaultPropertiesToInclude,
-		workareaOption: { backgroundColor: isDarkTheme() === true ? '#313131' : '#fff' },
+		workareaOption: { backgroundColor: editorPalette().bg },
 		gridOption: {
 			enabled: false,
 			grid: 10,
@@ -106,6 +106,7 @@ class Canvas extends Component<CanvasProps> {
         width,
         height,
         selection: editable,
+        backgroundColor: editorPalette().bg,
     });
     
     this.canvas = new fabric.Canvas(`canvas_${id}`, mergedCanvasOption);
@@ -121,6 +122,12 @@ class Canvas extends Component<CanvasProps> {
         }
         
         this.canvas.renderAll();
+
+        const palette = editorPalette();
+        other.workareaOption = {
+            ...(other.workareaOption || {}),
+            backgroundColor: palette.bg,
+        };
 
         this.handler = new Handler({
             id,

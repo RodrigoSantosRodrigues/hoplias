@@ -1,13 +1,54 @@
-import React, { Component } from 'react';
+import React, { Component, useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Form, Collapse } from 'antd';
+import { useIntl } from 'react-intl';
+import { useNavigate } from 'react-router-dom';
 import createFieldForm from '../../common/createFieldForm';
 
 import PropertyDefinition from './PropertyDefinition';
-import Scrollbar from '../../common/Scrollbar';
-import { isDarkTheme } from '../../../../helpers/Utils';
+import { editorPalette } from '../../../../helpers/Utils';
+import { getBySearch } from '../../../../services/kariotype-service';
 
 const { Panel } = Collapse;
+
+function RecentFiles() {
+    const intl = useIntl();
+    const navigate = useNavigate();
+    const [items, setItems] = useState([]);
+
+    useEffect(() => {
+        getBySearch(3, { column: '-created_at' }, 1, '')
+            .then((response) => setItems((response.data && response.data.items) || []))
+            .catch(() => setItems([]));
+    }, []);
+
+    if (!items.length) return null;
+
+    return (
+        <div className="editor-recent">
+            <div className="editor-recent-head">
+                <span>{intl.formatMessage({ id: 'editor.recent' })}</span>
+            </div>
+            {items.map((item) => {
+                const id = item.id || item._id;
+                return (
+                    <button
+                        key={id}
+                        type="button"
+                        className="editor-recent-item"
+                        onClick={() => navigate(`/analysis/editor?e=${id}`)}
+                    >
+                        {item.base64 ? <img src={item.base64} alt="" /> : <span className="editor-recent-fallback" />}
+                        <span>
+                            <strong>{item.name}</strong>
+                            {item.modified_at && <small>{new Date(item.modified_at).toLocaleDateString()}</small>}
+                        </span>
+                    </button>
+                );
+            })}
+        </div>
+    );
+}
 
 class MapProperties extends Component {
     static propTypes = {
@@ -45,10 +86,10 @@ class MapProperties extends Component {
         if (!canvasRef || !form) return null;
 
         return (
-            <Scrollbar>
+            <div className="editor-config-body">
+                <div className="editor-config-scroll">
                 <Form 
                     layout="horizontal" 
-                    style={{ height: '100%' }}
                     onValuesChange={this.handleValuesChange}
                 >
                     <Collapse 
@@ -56,8 +97,7 @@ class MapProperties extends Component {
                         bordered={false} 
                         defaultActiveKey={'image'} 
                         style={{ 
-                            background: isDarkTheme() ? '#313131' : '#FFFFFF', 
-                            height: '100%' 
+                            background: editorPalette().surface,
                         }}
                     >
                         {PropertyDefinition?.map && Object.keys(PropertyDefinition.map).map((key) => (
@@ -73,7 +113,9 @@ class MapProperties extends Component {
                         ))}
                     </Collapse>
                 </Form>
-            </Scrollbar>
+                </div>
+                <RecentFiles />
+            </div>
         );
     }
 }

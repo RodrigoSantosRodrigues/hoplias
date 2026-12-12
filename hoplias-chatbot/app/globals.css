@@ -57,6 +57,14 @@
         --sidebar-accent-foreground: 240 5.9% 10%;
         --sidebar-border: 220 13% 91%;
         --sidebar-ring: 217.2 91.2% 59.8%;
+        --editor-bg: hsl(var(--background));
+        --editor-panel: hsl(var(--sidebar-background));
+        --editor-well: hsl(var(--background));
+        --editor-surface: hsl(var(--secondary));
+        --editor-text: hsl(var(--foreground));
+        --editor-muted: hsl(var(--muted-foreground));
+        --editor-border: hsl(var(--border));
+        --editor-accent: hsl(var(--foreground));
     }
     .dark {
         --background: 240 10% 3.9%;
@@ -91,6 +99,14 @@
         --sidebar-accent-foreground: 240 4.8% 95.9%;
         --sidebar-border: 240 3.7% 15.9%;
         --sidebar-ring: 217.2 91.2% 59.8%;
+        --editor-bg: hsl(var(--background));
+        --editor-panel: hsl(var(--sidebar-background));
+        --editor-well: hsl(var(--background));
+        --editor-surface: hsl(var(--secondary));
+        --editor-text: hsl(var(--foreground));
+        --editor-muted: hsl(var(--muted-foreground));
+        --editor-border: hsl(240 3.7% 24%);
+        --editor-accent: hsl(var(--primary));
     }
 }
 

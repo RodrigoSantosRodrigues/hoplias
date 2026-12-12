@@ -8,7 +8,7 @@ import union from 'lodash/union';
 import { Handler } from './handlers';
 import { HandlerOptions } from './handlers/Handler';
 import { FabricCanvas } from './utils';
-import { isDarkTheme } from '../../../helpers/Utils';
+import { editorPalette } from '../../../helpers/Utils';
 
 
 const defaultCanvasOption = {
@@ -17,7 +17,7 @@ const defaultCanvasOption = {
 	height: 300,
 	selection: true,
 	defaultCursor: 'default',
-	backgroundColor: isDarkTheme() === true ? '#31302f' : '#f3f3f3',
+	backgroundColor: editorPalette().well,
 };
 
 const defaultKeyboardEvent = {
@@ -58,7 +58,7 @@ class Canvas extends Component<CanvasProps> {
 		minZoom: 30,
 		maxZoom: 300,
 		propertiesToInclude: defaultPropertiesToInclude,
-		workareaOption: { backgroundColor: isDarkTheme() === true ? '#31302f' : '#fff' },
+		workareaOption: { backgroundColor: editorPalette().well },
 		gridOption: {
 			enabled: false,
 			grid: 10,
@@ -100,10 +100,15 @@ class Canvas extends Component<CanvasProps> {
 		}
 		const mergedPropertiesToInclude = union(propertiesToInclude, defaultPropertiesToInclude);
 		const mergedCanvasOption = Object.assign({}, defaultCanvasOption, canvasOption, {
-			width,
-			height,
 			selection: editable,
+			backgroundColor: editorPalette().bg,
         });
+		if (width) {
+			mergedCanvasOption.width = width;
+		}
+		if (height) {
+			mergedCanvasOption.height = height;
+		}
 
         this.canvas = new fabric.Canvas(`canvas_${imageNow.id}`, mergedCanvasOption);
 		// @ts-ignore
@@ -316,6 +321,14 @@ class Canvas extends Component<CanvasProps> {
 			...other,
 		});
 
+		// Handler inserts an opaque workarea. sendToBack places the chromosome
+		// behind it, so the card paints only the well color.
+		if (this.handler.workarea) {
+			this.canvas.remove(this.handler.workarea);
+		}
+		this.handler.width = mergedCanvasOption.width || defaultCanvasOption.width;
+		this.handler.height = mergedCanvasOption.height || defaultCanvasOption.height;
+
 		this.handler.gridHandler.init();
 		if (editable) {
 			this.handler.transactionHandler.init();
@@ -329,12 +342,6 @@ class Canvas extends Component<CanvasProps> {
 		if (this.handler?.eventHandler) {
 			this.handler.eventHandler.attachEventListener();
     }
-		if (this.container.current && this.handler?.eventHandler?.resize) {
-			const { width: nextWidth = 0, height: nextHeight = 0 } = this.container.current.getBoundingClientRect();
-			if (nextWidth && nextHeight) {
-				this.handler.eventHandler.resize(Math.floor(nextWidth), Math.floor(nextHeight));
-			}
-		}
 	}
 	
 	componentDidUpdate(prevProps: CanvasProps) {
@@ -415,17 +422,8 @@ class Canvas extends Component<CanvasProps> {
 	}
 
 	createObserver = () => {
-		this.resizeObserver = new ResizeObserver((entries: ResizeObserverEntry[]) => {
-			const { width = 0, height = 0 } = (entries[0] && entries[0].contentRect) || {};
-			if (this.handler?.eventHandler?.resize) {
-				this.handler.eventHandler.resize(
-						Math.floor(width), 
-						Math.floor(height)
-				);
-			}
-		});
-		// @ts-ignore
-		this.resizeObserver.observe(this.container.current);
+		// These cards are laid out for a fixed 300px canvas. The editor resize
+		// path expects a workarea and will move the chromosome off the card.
 	};
 
 	cancelObserver = () => {

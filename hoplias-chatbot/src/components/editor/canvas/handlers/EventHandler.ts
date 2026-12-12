@@ -15,6 +15,7 @@ class EventHandler {
     handler: Handler;
     keyCode: number;
     panning: boolean;
+    lastSubTarget: any;
     constructor(handler: Handler) {
         this.handler = handler;
     }
@@ -387,6 +388,7 @@ class EventHandler {
             return;
         }
         const { target } = event;
+        this.lastSubTarget = (event as any).subTargets && (event as any).subTargets[0];
         if (editable) {
             if (this.handler.prevTarget && this.handler.prevTarget.superType === 'link') {
                 this.handler.prevTarget.set({
@@ -554,7 +556,17 @@ class EventHandler {
      */
     public selection = (opt: FabricEvent) => {
         const { onSelect, activeSelection } = this.handler;
-        const target = opt.target as FabricObject<fabric.ActiveSelection>;
+        const event = opt as any;
+        // Fabric 5 selection events expose the object on `selected`, not `target`.
+        const selected = (event.selected && event.selected[0]) || event.target;
+        const subTarget = (event.subTargets && event.subTargets[0]) || this.lastSubTarget;
+        if (selected) {
+            this.lastSubTarget = null;
+        }
+        let target = selected as FabricObject<fabric.ActiveSelection>;
+        if (subTarget && selected && selected.type === 'group' && subTarget.group === selected) {
+            target = subTarget;
+        }
         if (target && target.type === 'activeSelection') {
             target.set({
                 ...activeSelection,

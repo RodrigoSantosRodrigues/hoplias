@@ -37,7 +37,7 @@ body {
 }
 
 html.dark .page .wizard .ant-layout[style*="50rem"] {
-  background: #242322 !important;
+  background: var(--editor-bg) !important;
 }
 
 .page .rde-editor-configurations .ant-collapse-item {
@@ -177,8 +177,8 @@ html.dark .page .wizard .ant-layout[style*="50rem"] {
 
 html.dark .page .card:has(.rde-main),
 html.dark .page .card:has(.rde-main) .card-body {
-  background: #242322;
-  color: #8f8f8f;
+  background: var(--editor-bg);
+  color: var(--editor-muted);
 }
 
 html:not(.dark) .page .card:has(.rde-main) {
@@ -380,9 +380,9 @@ html.dark .page:has(.rde-main) .wizard .step-done .nav-link small {
 }
 
 html.dark .page .rde-editor-configurations .ant-upload-drag {
-  background: #2d2c2b;
-  border-color: #8f8f8f;
-  color: #8f8f8f;
+  background: var(--editor-well);
+  border-color: var(--editor-border);
+  color: var(--editor-muted);
 }
 
 .page .ant-upload-drag-icon {
@@ -504,8 +504,8 @@ html.dark .page .rde-editor-configurations .ant-upload-drag {
 html.dark .page .rde-editor-configurations .ant-upload-drag,
 html.dark .page .rde-editor-configurations .ant-upload-drag .ant-upload,
 html.dark .page .rde-editor-configurations .ant-upload-drag .ant-upload-btn {
-  background: #2d2c2b !important;
-  border-color: #d9d9d9;
+  background: var(--editor-well) !important;
+  border-color: var(--editor-border);
 }
 
 .page .rde-editor-configurations .ant-upload-drag {
@@ -837,8 +837,8 @@ body:has(.rde-main) .rde-contextmenu .ant-menu-item .ant-menu-title-content {
 
 body:has(.rde-main) .modal .modal-content,
 body:has(.rde-main) .modal.rde-editor-modal .modal-content {
-  background: #242322;
-  color: #8f8f8f;
+  background: var(--editor-panel);
+  color: var(--editor-text);
   border: 0;
   border-radius: 1.6px;
   box-shadow: none;
@@ -1299,6 +1299,871 @@ body:has(.rde-main) .modal .rc-switch.custom-switch.rc-switch-checked {
 
 body:has(.rde-main) .modal .rc-switch.custom-switch.rc-switch-checked::after {
   left: 30px !important;
+}
+
+.page:has(.rde-main),
+.page:has(.rde-main) .wizard,
+.page:has(.rde-main) .rde-main,
+.page:has(.rde-main) .breadcrumb,
+.page:has(.rde-main) h1,
+.page:has(.rde-main) .nav-link,
+.page:has(.rde-main) .ant-upload,
+body:has(.rde-main) .modal,
+body:has(.rde-main) .modal .modal-title,
+body:has(.rde-main) .modal label,
+body:has(.rde-main) .ant-tooltip,
+body:has(.rde-main) .ant-popconfirm {
+  font-family: inherit !important;
+}
+
+.page:has(.rde-main) .wizard,
+.page:has(.rde-main) .rde-main,
+.page:has(.rde-main) .editor-layout,
+.page:has(.rde-main) .rde-editor,
+.page:has(.rde-main) .rde-editor-canvas-container,
+.page:has(.rde-main) .card {
+  background: var(--editor-bg) !important;
+  color: var(--editor-text) !important;
+}
+
+.page:has(.rde-main) .rde-editor-header-toolbar,
+.page:has(.rde-main) .rde-editor-configurations,
+.page:has(.rde-main) .ant-layout-sider,
+.page:has(.rde-main) .ant-collapse,
+.page:has(.rde-main) .ant-collapse-content,
+.page:has(.rde-main) .ant-collapse-header,
+.page:has(.rde-main) .ant-upload-drag,
+html.dark .page:has(.rde-main) .ant-upload-drag {
+  background: var(--editor-surface) !important;
+  color: var(--editor-text) !important;
+  border-color: var(--editor-border) !important;
+}
+
+.page:has(.rde-main) .ant-upload-drag {
+  border: 1px dashed var(--editor-border) !important;
+}
+
+.page:has(.rde-main) .wizard .nav-link,
+.page:has(.rde-main) .wizard .nav-link span,
+.page:has(.rde-main) .wizard .nav-link small,
+.page:has(.rde-main) .ant-upload-text,
+.page:has(.rde-main) .ant-upload-hint,
+.page:has(.rde-main) .ant-form-item-label > label,
+.page:has(.rde-main) h1,
+.page:has(.rde-main) .breadcrumb,
+.page:has(.rde-main) .breadcrumb-item,
+.page:has(.rde-main) .breadcrumb-item a,
+html.dark .page:has(.rde-main) .ant-upload-text,
+html.dark .page:has(.rde-main) h1 {
+  color: var(--editor-text) !important;
+  font-family: inherit !important;
+  white-space: normal;
+  height: auto;
+}
+
+.page:has(.rde-main) .wizard .nav-link small,
+.page:has(.rde-main) .breadcrumb-item,
+.page:has(.rde-main) .text-muted,
+.page:has(.rde-main) .ant-upload-hint {
+  color: var(--editor-muted) !important;
+}
+
+.page:has(.rde-main) .wizard .step-doing .nav-link,
+.page:has(.rde-main) .wizard .step-doing .nav-link span,
+.page:has(.rde-main) .wizard .step-doing .nav-link small,
+.page:has(.rde-main) .wizard .step-done .nav-link {
+  color: var(--editor-text) !important;
+}
+
+.page:has(.rde-main) .wizard .nav-link::before,
+.page:has(.rde-main) .wizard .nav-link::after,
+.page:has(.rde-main) .wizard a::before,
+.page:has(.rde-main) .wizard a::after {
+  background: var(--editor-border) !important;
+  border-color: var(--editor-border) !important;
+}
+
+.page:has(.rde-main) .wizard .step-doing .nav-link::before,
+.page:has(.rde-main) .wizard .step-done .nav-link::before {
+  background: var(--editor-accent) !important;
+  border-color: var(--editor-accent) !important;
+}
+
+.page:has(.rde-main) .wizard .nav-tabs {
+  background: transparent !important;
+  border: 0 !important;
+}
+
+.page:has(.rde-main) .breadcrumb {
+  margin: 0 0 12px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.page:has(.rde-main) .rde-editor,
+.page:has(.rde-main) .rde-editor-canvas-container,
+.page:has(.rde-main) .editor-layout {
+  height: auto !important;
+  min-height: calc(100dvh - 168px) !important;
+}
+
+body:has(.rde-main) .modal .modal-content,
+body:has(.rde-main) .modal .modal-body,
+body:has(.rde-main) .modal .form-control,
+body:has(.rde-main) .modal input.form-control,
+body:has(.rde-main) .modal textarea.form-control {
+  background: var(--editor-bg) !important;
+  color: var(--editor-text) !important;
+  border-color: var(--editor-border) !important;
+  font-family: inherit !important;
+}
+
+body:has(.rde-main) .modal .modal-title,
+body:has(.rde-main) .modal label,
+body:has(.rde-main) .modal a {
+  color: var(--editor-text) !important;
+  font-family: inherit !important;
+}
+
+html.dark .page:has(.rde-main) .wizard .nav-link,
+html.dark .page:has(.rde-main) .wizard .nav-link span,
+html.dark .page:has(.rde-main) .wizard .nav-link small,
+html.dark .page:has(.rde-main) .wizard .step-doing .nav-link,
+html.dark .page:has(.rde-main) .wizard .step-doing .nav-link span,
+html.dark .page:has(.rde-main) .wizard .step-doing .nav-link small,
+html.dark .page:has(.rde-main) .wizard .step-done .nav-link,
+html.dark .page:has(.rde-main) .wizard .step-done .nav-link span,
+html.dark .page:has(.rde-main) .wizard .step-done .nav-link small {
+  color: var(--editor-text) !important;
+}
+
+html.dark .page:has(.rde-main) .wizard .nav-item:not(.step-doing):not(.step-done) .nav-link small {
+  color: var(--editor-muted) !important;
+}
+
+.page:has(.rde-main) .rde-editor-configurations .ant-tabs-tab-active,
+.page:has(.rde-main) .rde-editor-configurations .ant-tabs-tab-active .ant-tabs-tab-btn,
+.page:has(.rde-main) .rde-editor-configurations .ant-tabs-tab-active i,
+.page:has(.rde-main) .rde-editor-configurations .ant-tabs-tab,
+.page:has(.rde-main) .rde-editor-configurations .ant-tabs-tab .ant-tabs-tab-btn,
+.page:has(.rde-main) .rde-editor-configurations .ant-tabs-tab i {
+  color: var(--editor-text) !important;
+}
+
+.page:has(.rde-main) .rde-editor-configurations .ant-tabs-ink-bar {
+  background: var(--editor-accent) !important;
+}
+
+.page:has(.editor-prototype) {
+  max-width: none;
+  padding: 0 0 8px;
+}
+
+.page:has(.editor-prototype) .mb-5 {
+  margin-bottom: 0 !important;
+}
+
+.page:has(.editor-prototype) .editor-prototype {
+  min-height: calc(100dvh - 57px);
+  background: var(--editor-bg);
+  color: var(--editor-text);
+}
+
+.page:has(.editor-prototype) .wizard.card-body,
+.page:has(.editor-prototype) .editor-layout,
+.page:has(.editor-prototype) .rde-content-layout,
+.page:has(.editor-prototype) .rde-main {
+  background: transparent !important;
+  padding-top: 0 !important;
+}
+
+.page:has(.editor-prototype) .wizard ul.nav.nav-tabs {
+  display: flex;
+  flex-wrap: nowrap !important;
+  justify-content: flex-start;
+  gap: 12px;
+  border: 0 !important;
+  background: transparent !important;
+  margin: 0;
+  padding: 10px 8px 0 4px;
+  width: calc(100% - 160px);
+  box-sizing: border-box;
+}
+
+.page:has(.editor-prototype):has(.has-ideogram) .wizard ul.nav.nav-tabs {
+  width: calc(100% - 460px);
+}
+
+.page:has(.editor-prototype) .wizard .nav-item {
+  position: relative;
+}
+
+.page:has(.editor-prototype) .wizard .nav-link {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  border: 0 !important;
+  background: transparent !important;
+  padding: 6px 2px 14px !important;
+  height: auto !important;
+}
+
+.page:has(.editor-prototype) .wizard .nav-link::before,
+.page:has(.editor-prototype) .wizard .nav-link::after,
+.page:has(.editor-prototype) .wizard .step-doing .nav-link::before,
+.page:has(.editor-prototype) .wizard .step-done .nav-link::before,
+.page:has(.editor-prototype) .wizard a::before,
+.page:has(.editor-prototype) .wizard a::after {
+  content: none !important;
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+
+.page:has(.editor-prototype) .proto-step-index {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  background: hsl(var(--muted));
+  color: hsl(var(--muted-foreground));
+  flex: none;
+}
+
+.page:has(.editor-prototype) .proto-step-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+}
+
+.page:has(.editor-prototype) .proto-step-copy > span {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.page:has(.editor-prototype) .proto-step-copy small,
+.page:has(.editor-prototype) .wizard .nav-link small {
+  display: block !important;
+  font-size: 11px !important;
+  text-align: left !important;
+}
+
+.page:has(.editor-prototype) .wizard .step-doing .proto-step-index {
+  background: #3b82f6;
+  color: #fff;
+}
+
+.page:has(.editor-prototype) .wizard .step-doing .nav-link {
+  box-shadow: inset 0 -2px 0 #3b82f6;
+}
+
+html.dark .page:has(.editor-prototype) .wizard .nav-link,
+html.dark .page:has(.editor-prototype) .wizard .nav-link span,
+html.dark .page:has(.editor-prototype) .wizard .nav-link small,
+.page:has(.editor-prototype) .wizard .nav-link,
+.page:has(.editor-prototype) .wizard .nav-link span,
+.page:has(.editor-prototype) .wizard .nav-link small {
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+html.dark .page:has(.editor-prototype) .wizard .step-doing .proto-step-copy > span,
+.page:has(.editor-prototype) .wizard .step-doing .proto-step-copy > span {
+  color: var(--editor-text) !important;
+}
+
+.page:has(.editor-prototype) .rde-editor-header-toolbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  margin: 0 12px;
+  background: transparent !important;
+  border-bottom: 1px solid var(--editor-border);
+}
+
+.page:has(.editor-prototype) .editor-status-pill {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.page:has(.editor-prototype) .editor-status-pill .rde-content-layout-title {
+  background: hsl(var(--muted));
+  border: 1px solid var(--editor-border);
+  border-radius: 999px;
+  padding: 4px 16px;
+  min-height: 32px;
+  gap: 8px;
+}
+
+.page:has(.editor-prototype) .editor-status-pill img,
+.page:has(.editor-prototype) .editor-status-pill .rde-content-layout-title-action {
+  display: none !important;
+}
+
+.page:has(.editor-prototype) .editor-status-pill .preview-icon {
+  margin: 0 8px 0 0 !important;
+  font-size: 14px;
+}
+
+.page:has(.editor-prototype) .editor-status-pill .ant-upload-text {
+  margin: 0 !important;
+  color: var(--editor-text) !important;
+  font-size: 13px;
+}
+
+.page:has(.editor-prototype) .rde-editor-canvas {
+  position: relative;
+}
+
+.page:has(.editor-prototype) .editor-canvas-empty {
+  position: absolute;
+  inset: 16px 300px 16px 16px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  border: 1px dashed var(--editor-border);
+  border-radius: 12px;
+  background: hsl(var(--background) / 0.72);
+  color: var(--editor-text);
+  pointer-events: none;
+}
+
+.page:has(.editor-prototype) .editor-canvas-empty-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  color: hsl(var(--muted-foreground));
+  font-size: 28px;
+}
+
+.page:has(.editor-prototype) .editor-canvas-empty p {
+  margin: 8px 0 0;
+  font-weight: 600;
+}
+
+.page:has(.editor-prototype) .editor-canvas-empty span {
+  color: hsl(var(--muted-foreground));
+  font-size: 13px;
+}
+
+.page:has(.editor-prototype) .editor-choose-file {
+  pointer-events: auto;
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: #3b82f6;
+  color: #fff;
+  padding: 8px 14px;
+  font-weight: 600;
+}
+
+.page:has(.editor-prototype) .rde-editor-configurations {
+  width: 280px !important;
+  top: 12px !important;
+  right: 12px !important;
+  bottom: 12px !important;
+  height: auto !important;
+  margin: 0 !important;
+  border: 1px solid var(--editor-border) !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  background: var(--editor-surface) !important;
+}
+
+.page:has(.editor-prototype) .rde-editor-configurations .ant-upload-drag {
+  border: 1px dashed var(--editor-border) !important;
+  border-radius: 10px !important;
+  background: hsl(var(--background)) !important;
+}
+
+.page:has(.editor-prototype) .rde-editor-configurations .ant-upload-drag-icon,
+.page:has(.editor-prototype) .rde-editor-configurations .anticon {
+  color: #f59e0b !important;
+}
+
+.page:has(.editor-prototype) .rde-editor-configurations .ant-collapse-header {
+  color: var(--editor-text) !important;
+  font-weight: 600;
+}
+
+.page:has(.editor-prototype) .editor-recent {
+  padding: 8px 12px 16px;
+}
+
+.page:has(.editor-prototype) .editor-recent-head {
+  display: flex;
+  justify-content: space-between;
+  color: hsl(var(--muted-foreground));
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+.page:has(.editor-prototype) .editor-recent-item {
+  width: 100%;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  color: var(--editor-text);
+  padding: 6px 0;
+}
+
+.page:has(.editor-prototype) .editor-recent-item img,
+.page:has(.editor-prototype) .editor-recent-fallback {
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: hsl(var(--muted));
+}
+
+.page:has(.editor-prototype) .editor-recent-item strong,
+.page:has(.editor-prototype) .editor-recent-item small {
+  display: block;
+}
+
+.page:has(.editor-prototype) .editor-recent-item small {
+  color: hsl(var(--muted-foreground));
+}
+
+.page:has(.editor-prototype) .editor-footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-top: 1px solid var(--editor-border);
+}
+
+.page:has(.editor-prototype) .editor-footer-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.page:has(.editor-prototype) .editor-ready {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #22c55e;
+  font-size: 13px;
+}
+
+.page:has(.editor-prototype) .editor-version,
+.page:has(.editor-prototype) .editor-quiet-links {
+  color: hsl(var(--muted-foreground));
+  font-size: 12px;
+}
+
+.page:has(.editor-prototype) .editor-quiet-links {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  padding: 0 16px 8px;
+}
+
+.page:has(.editor-prototype) .editor-quiet-links a {
+  color: inherit;
+}
+
+main:has(.editor-prototype) {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+}
+
+main:has(.editor-prototype) > header {
+  position: relative;
+  top: auto;
+  flex: none;
+}
+
+main:has(.editor-prototype) > .page {
+  flex: 1;
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  align-self: stretch;
+  min-height: 0;
+  height: auto;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+
+.page:has(.editor-prototype) .editor-prototype,
+.page:has(.editor-prototype) .editor-prototype > .row,
+.page:has(.editor-prototype) .editor-prototype > .row > [class*="col"],
+.page:has(.editor-prototype) .wizard.wizard-default {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: transparent !important;
+  margin-top: 0 !important;
+}
+
+.page:has(.editor-prototype) .editor-layout,
+.page:has(.editor-prototype) .rde-main,
+.page:has(.editor-prototype) .rde-content-layout,
+.page:has(.editor-prototype) .rde-content-layout-main,
+.page:has(.editor-prototype) .rde-editor,
+.page:has(.editor-prototype) .rde-editor-canvas-container {
+  flex: 1 1 auto;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: hidden;
+}
+
+.page:has(.editor-prototype) .rde-editor-header-toolbar {
+  flex: none;
+  position: relative;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  width: auto;
+  min-height: 40px;
+  margin: 8px 12px 0;
+  padding: 0 8px;
+  border: 1px solid var(--editor-border);
+  border-radius: 999px;
+  background: hsl(var(--muted)) !important;
+}
+
+.page:has(.editor-prototype) .rde-editor-header-toolbar-container {
+  display: flex !important;
+  position: relative;
+  z-index: 2;
+  width: auto;
+  flex: none;
+  background: transparent !important;
+}
+
+.page:has(.editor-prototype) .rde-editor-header-toolbar .ant-btn,
+.page:has(.editor-prototype) .rde-editor-header-toolbar .rde-action-btn {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--editor-text) !important;
+  box-shadow: none !important;
+}
+
+.page:has(.editor-prototype) .editor-status-pill {
+  position: absolute;
+  top: 0;
+  right: 196px;
+  bottom: 0;
+  left: auto;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: auto;
+  max-width: 240px;
+  pointer-events: none;
+  transform: none;
+}
+
+.page:has(.editor-prototype) .editor-status-pill .rde-content-layout-title-title {
+  display: none !important;
+}
+
+.page:has(.editor-prototype) .editor-status-pill .rde-content-layout-title {
+  width: auto;
+  max-width: min(320px, 40%);
+  justify-content: center;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none;
+}
+
+.page:has(.editor-prototype) .editor-status-pill .ant-upload-text {
+  display: block;
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap !important;
+}
+
+.page:has(.editor-prototype) .editor-stage-links {
+  position: absolute;
+  top: 8px;
+  right: 16px;
+  z-index: 6;
+  display: flex;
+  gap: 8px;
+}
+
+.page:has(.editor-prototype) .editor-stage-links .btn.ghost {
+  background: transparent !important;
+  color: hsl(var(--foreground)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+}
+
+.page:has(.editor-prototype) .editor-continue,
+.page:has(.editor-prototype) .editor-continue .wizard-buttons {
+  flex: none;
+  margin: 0;
+  padding: 6px 0 8px;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  text-align: center;
+}
+.page:has(.editor-prototype) .editor-continue button.btn,
+.page:has(.editor-prototype) .editor-continue button.btn:disabled,
+.page:has(.editor-prototype) .editor-continue button.btn-secondary {
+  background: transparent !important;
+  color: hsl(var(--foreground)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+  border-radius: calc(var(--radius) - 2px) !important;
+  box-shadow: none !important;
+  padding: 8px 16px !important;
+  font-weight: 500;
+}
+
+.page:has(.editor-prototype) .editor-prototype {
+  position: relative;
+}
+
+.page:has(.editor-prototype) .rde-editor-configurations {
+  top: 56px !important;
+}
+
+.page:has(.rde-main) .rde-editor-configurations,
+.page:has(.rde-main) .rde-editor-configurations .ant-collapse,
+.page:has(.rde-main) .rde-editor-configurations .ant-collapse-content,
+.page:has(.rde-main) .rde-editor-configurations .ant-collapse-header,
+.page:has(.editor-prototype) .rde-editor-configurations {
+  background: var(--editor-panel) !important;
+}
+
+.page .rde-editor {
+  position: relative;
+}
+
+.page .rde-main .rde-preview.preview {
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden;
+}
+
+.page .editor-continue {
+  position: relative;
+  z-index: 1100;
+}
+
+.page .rde-editor-items .rde-editor-items-item,
+.page .rde-editor-items .rde-editor-items-item-text,
+.page .rde-editor-items .rde-editor-items-item-icon,
+.page .rde-editor-items .rde-editor-items-item-icon i,
+.page .rde-editor-items .rde-editor-items-item-icon svg {
+  color: var(--editor-text) !important;
+  opacity: 1;
+}
+
+.page .rde-editor-items .rde-editor-items-item-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.page .rde-preview,
+.page .rde-preview .MuiGrid-root {
+  background: var(--editor-panel) !important;
+}
+
+.page .rde-preview .MuiPaper-root {
+  background: var(--editor-panel) !important;
+  color: var(--editor-text);
+  border: 1px solid var(--editor-border) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+
+.page .rde-preview .canvas-container,
+.page .rde-preview .lower-canvas {
+  background: var(--editor-well) !important;
+  border-radius: 8px;
+}
+
+.page:has(.editor-prototype) .rde-editor {
+  flex-direction: column;
+}
+
+.page:has(.editor-prototype) .rde-editor-workspace {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+.page:has(.editor-prototype) .rde-editor-header-toolbar {
+  z-index: 20;
+  overflow: visible;
+}
+
+.page:has(.editor-prototype) .rde-editor-items {
+  width: 168px;
+  flex: none;
+  align-self: stretch;
+  margin: 8px 0 8px 8px;
+  border: 1px solid var(--editor-border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--editor-panel) !important;
+}
+
+.page:has(.editor-prototype) .rde-editor-items .ant-collapse,
+.page:has(.editor-prototype) .rde-editor-items .ant-collapse-item,
+.page:has(.editor-prototype) .rde-editor-items .ant-collapse-header,
+.page:has(.editor-prototype) .rde-editor-items .ant-collapse-content,
+.page:has(.editor-prototype) .rde-editor-items .ant-collapse-content-box,
+.page:has(.editor-prototype) .rde-editor-items .rde-editor-items-item {
+  border: 0 !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+.page:has(.editor-prototype) .rde-editor-items .rde-editor-items-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  margin: 0;
+  padding: 4px 12px;
+  text-decoration: none !important;
+}
+
+.page:has(.editor-prototype) .rde-editor-items .rde-editor-items-item-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  overflow: visible;
+}
+
+.page:has(.editor-prototype) .rde-editor-items .rde-editor-items-item-icon i {
+  font-family: "Font Awesome 5 Free" !important;
+  font-weight: 900 !important;
+  font-style: normal !important;
+  line-height: 1 !important;
+  text-decoration: none !important;
+  border: 0 !important;
+}
+
+.page:has(.editor-prototype) .rde-canvas-toolbar-list {
+  position: relative;
+  z-index: 30;
+}
+
+.page:has(.editor-prototype) .rde-canvas-toolbar-list .rde-canvas-list {
+  display: none;
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 40;
+  width: 280px;
+  max-height: min(60vh, 520px);
+  overflow: auto;
+  background: var(--editor-panel);
+  color: var(--editor-text);
+  border: 1px solid var(--editor-border);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+.page:has(.editor-prototype) .rde-canvas-toolbar-list.open .rde-canvas-list,
+.page:has(.editor-prototype) .rde-canvas-toolbar-list:hover .rde-canvas-list {
+  display: flex !important;
+  flex-direction: column;
+}
+
+.page:has(.editor-prototype) .rde-canvas-list-item,
+.page:has(.editor-prototype) .rde-canvas-list-item-text {
+  color: var(--editor-text);
+}
+
+.page:has(.editor-prototype) .rde-editor-configurations .editor-config-body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  color: var(--editor-text);
+}
+
+.page:has(.editor-prototype) .rde-editor-configurations .editor-config-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.page:has(.editor-prototype) .rde-editor-configurations .ant-collapse-header,
+.page:has(.editor-prototype) .rde-editor-configurations .ant-form-item-label > label,
+.page:has(.editor-prototype) .rde-editor-configurations .ant-upload-text,
+.page:has(.editor-prototype) .rde-editor-configurations .ant-form-item,
+.page:has(.editor-prototype) .rde-editor-configurations input,
+.page:has(.editor-prototype) .editor-recent,
+.page:has(.editor-prototype) .editor-recent-item,
+.page:has(.editor-prototype) .editor-recent-item strong {
+  color: var(--editor-text) !important;
+}
+
+.page:has(.editor-prototype) .rde-editor-configurations .ant-upload-hint,
+.page:has(.editor-prototype) .editor-recent-item small,
+.page:has(.editor-prototype) .editor-recent-head {
+  color: var(--editor-muted) !important;
+}
+
+.page:has(.editor-prototype) .editor-recent {
+  flex: none;
+  margin: 0;
+  padding: 12px;
+  border-top: 1px solid var(--editor-border);
+  background: var(--editor-panel);
+}
+
+.page:has(.editor-prototype) .editor-recent-item {
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.page:has(.editor-prototype) .editor-recent-item:hover {
+  background: var(--editor-well);
 }
 
 

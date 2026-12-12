@@ -10,7 +10,7 @@ export default function KnowledgePage() {
   const [open, setOpen] = useState(0);
   return (
     <main>
-      <h1>{intl.messages['menu.faq'] || 'Knowledge base'}</h1>
+      <h1>{intl.messages['menu.knowledge'] || 'Knowledge'}</h1>
       {questions.map((number) => (
         <article className="card" key={number} style={{ marginBottom: 12 }}>
           <button type="button" className="linkish" onClick={() => setOpen(number)} style={{ background: 'none', border: 0, color: 'inherit', cursor: 'pointer', padding: 0 }}>

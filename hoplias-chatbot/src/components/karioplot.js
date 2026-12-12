@@ -2875,10 +2875,10 @@ const Karioplot = (props) => {
     const plotId = "karioplot-figure";
 
     useEffect(() => {
-        if (plotRef.current) {
-            mpld3.draw_figure(plotId, props.karioplot);
-        }
-    }, []);
+        if (!plotRef.current || !props.karioplot) return;
+        plotRef.current.innerHTML = '';
+        mpld3.draw_figure(plotId, props.karioplot);
+    }, [props.karioplot]);
     
 
     return <div id={plotId} ref={plotRef}></div>;

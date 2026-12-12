@@ -30,10 +30,8 @@ const BottomNavigation = ({
           </Button> */}
 
           <Button
-            color="primary"
-            className={
-               checkStart  ? 'disabled' : ''
-            }
+            type="button"
+            className="btn"
             disabled={checkStart}
             onClick={() => {
               onClickNext(next, steps, step);

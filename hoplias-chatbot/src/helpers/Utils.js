@@ -308,12 +308,28 @@ export const formatPhoneNumber = (value) => {
 };
 
 export const isDarkTheme = () => {
-  if (typeof window === 'undefined') return true;
+  if (typeof document === 'undefined') return true;
+  const root = document.documentElement;
+  if (root.classList.contains('dark')) return true;
+  if (root.classList.contains('light')) return false;
   const themeColor = localStorage.getItem(themeColorStorageKey) || '';
   if (themeColor) {
     return themeColor.toLowerCase().includes('dark');
   }
-  return document.documentElement.classList.contains('dark');
+  return false;
+}
+
+export const editorPalette = () => {
+  const dark = isDarkTheme();
+  return {
+    bg: dark ? '#09090b' : '#ffffff',
+    panel: dark ? '#18181b' : '#fafafa',
+    well: dark ? '#09090b' : '#ffffff',
+    surface: dark ? '#27272a' : '#f4f4f5',
+    text: dark ? '#fafafa' : '#18181b',
+    muted: dark ? '#a1a1aa' : '#71717a',
+    border: dark ? '#3f3f46' : '#e4e4e7',
+  };
 }
 
 export const  isAcceptedFileType = (type) => {

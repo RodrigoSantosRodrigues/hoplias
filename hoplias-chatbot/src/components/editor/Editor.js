@@ -6,7 +6,7 @@ import Modal from 'react-bootstrap/Modal';
 import { ConfigProvider, Layout } from 'antd';
 
 import ImageMapEditor from './imagemap/ImageMapEditor';
-import { isDarkTheme } from '../../helpers/Utils';
+import { editorPalette } from '../../helpers/Utils';
 
 const override = css`
   display: block;
@@ -141,7 +141,7 @@ class Editor extends Component {
                 minimize: false,
             }}
             >
-                <Layout style={{ height: '50rem', position: 'sticky', background: isDarkTheme() === true ? '#242322 !important' : '#FFFFFF' }}> {/* Limit height to 30rem */}
+                <Layout className="editor-layout" style={{ height: '100%', minHeight: 'calc(100dvh - 168px)', position: 'sticky', background: editorPalette().bg, color: editorPalette().text }}>
                     <div className="rde-main">
                         <ImageMapEditor 
                             onChangeMenu={this.onVerifyMenu} 

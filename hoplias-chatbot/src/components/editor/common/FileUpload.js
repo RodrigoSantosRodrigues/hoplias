@@ -6,7 +6,7 @@ import { connect } from 'react-redux';
 import { injectIntl } from 'react-intl';
 
 import { workArea } from '../../../constants/defaultValues';
-import { isDarkTheme, convertNameToJpg } from '../../../helpers/Utils';
+import { convertNameToJpg } from '../../../helpers/Utils';
 import { isAcceptedFileType } from '../../../helpers/Utils';
 import { convertImage } from '../../../services/kariotype-service';
 
@@ -38,22 +38,12 @@ class FileUpload extends Component {
         });
     }
 
-    getImageDimensions = async (file) => {
-        return new Promise((resolve) => {
+    getImageDimensionsFromUrl = (src) => {
+        return new Promise((resolve, reject) => {
             const img = new Image();
-            const reader = new FileReader();
-            
-            reader.onload = (e) => {
-                img.src = e.target.result;
-                img.onload = () => {
-                    resolve({
-                        width: img.width,
-                        height: img.height
-                    });
-                };
-            };
-            
-            reader.readAsDataURL(file);
+            img.onload = () => resolve({ width: img.width, height: img.height });
+            img.onerror = () => reject(new Error('preview'));
+            img.src = src;
         });
     };
 
@@ -70,66 +60,49 @@ class FileUpload extends Component {
                     return false;
                 }
                 const { onChange, dispatch } = this.props;
-                const uploadedFile = info.file;
-                let fileUpload = info.file;
-
-                const dimensions = await this.getImageDimensions(uploadedFile);
+                const uploadedFile = info.file.originFileObj || info.file;
                 const reader = new FileReader();
                 reader.onloadend = async () => {
                     let dataURL = reader.result;
-
-                    if (!isAcceptedFileType(uploadedFile.type)) {
-                        this.props.showLoading(true);
-                        const responseImage = await convertImage(dataURL);
-                        dataURL = responseImage.data.data.src
-                   
-                        const byteCharacters = atob(dataURL.split(",")[1]);
-                        const byteNumbers = Array.from(byteCharacters, char => char.charCodeAt(0));
-                        const byteArray = new Uint8Array(byteNumbers);
-                        const blob = new Blob([byteArray], { type: 'image/jpeg' });
-                        const fileUpload = new File([blob], convertNameToJpg(uploadedFile.name), { type: 'image/jpeg' });
-
-                        const objectImage = { ...workArea.objects[0], src: dataURL, width: fileUpload.width };
-                        const work = { ...workArea, objects: [objectImage] };
+                    const accepted = isAcceptedFileType(uploadedFile.type);
+                    try {
+                        if (!accepted) {
+                            if (this.props.showLoading) this.props.showLoading(true);
+                            const responseImage = await convertImage(dataURL);
+                            dataURL = responseImage.data.data.src;
+                        }
+                        const dimensions = await this.getImageDimensionsFromUrl(dataURL);
+                        let fileUpload = uploadedFile;
+                        if (!accepted) {
+                            const byteCharacters = atob(dataURL.split(",")[1]);
+                            const byteNumbers = Array.from(byteCharacters, char => char.charCodeAt(0));
+                            const byteArray = new Uint8Array(byteNumbers);
+                            const blob = new Blob([byteArray], { type: 'image/jpeg' });
+                            fileUpload = new File([blob], convertNameToJpg(uploadedFile.name), { type: 'image/jpeg' });
+                            fileUpload.uid = `rc-upload-${Date.now()}`;
+                        }
+                        const objectImage = { ...workArea.objects[0], src: dataURL, width: dimensions.width, height: dimensions.height };
                         dispatch({
                             type: 'IMAGE_METAFASE',
                             imageMetafase: {
                                 name: fileUpload.name,
-                                width: fileUpload.width ? fileUpload.width  : uploadedFile.width,
+                                width: dimensions.width,
+                                height: dimensions.height,
                                 size: fileUpload.size,
                                 type: fileUpload.type,
                                 id_hoplias: null,
                             }
                         });
-
-                        dispatch({ type: 'WORK_AREA', workArea: work });
-
-                        fileUpload.uid = `rc-upload-${Date.now()}`;
+                        dispatch({ type: 'WORK_AREA', workArea: { ...workArea, objects: [objectImage] } });
                         this.setState({ fileList: [fileUpload] });
-                        this.props.onChangeMessage(this.props.intl.formatMessage({ id: 'kariotype.next-step' }))
-                        this.props.showLoading(false);
+                        this.props.onChangeMessage(this.props.intl.formatMessage({ id: 'kariotype.next-step' }));
                         onChange(fileUpload);
-                    } else {
-                        const objectImage = { ...workArea.objects[0], src: dataURL, width: uploadedFile.width };
-                        const work = { ...workArea, objects: [objectImage] };
-                        dispatch({
-                            type: 'IMAGE_METAFASE',
-                            imageMetafase: {
-                                name: uploadedFile.name,
-                                width: dimensions.width,
-                                height: dimensions.height,
-                                type: uploadedFile.type,
-                                id_hoplias: null,
-                            }
-                        });
-
-                        dispatch({ type: 'WORK_AREA', workArea: work });
-                        this.setState({ fileList: [uploadedFile] });
-                        this.props.onChangeMessage(this.props.intl.formatMessage({ id: 'kariotype.next-step' }))
-                        onChange(fileUpload);
+                    } catch (error) {
+                        this.props.onChangeMessage(this.props.intl.formatMessage({ id: 'home.upload-failed' }));
+                    } finally {
+                        if (this.props.showLoading) this.props.showLoading(false);
                     }
                 };
-
                 reader.readAsDataURL(uploadedFile);
             },
             onRemove: (file) => {
@@ -162,7 +135,7 @@ class FileUpload extends Component {
                 <Dragger
                 {...props}
                 style={{
-                    background: isDarkTheme() === true ? '#2d2c2b' : '#FFFFFF'
+                    background: 'var(--editor-well)'
                 }}
                 >
                 <p className="ant-upload-drag-icon">

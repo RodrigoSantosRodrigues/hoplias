@@ -10,7 +10,7 @@ import Styles from './styles/Styles';
 import DataSources from './datasources/DataSources';
 import Icon from '../icon/Icon';
 import CommonButton from '../common/CommonButton';
-import { isDarkTheme } from '../../../helpers/Utils';
+import { editorPalette } from '../../../helpers/Utils';
 
 class ImageMapConfigurations extends Component {
     static propTypes = {
@@ -66,6 +66,14 @@ class ImageMapConfigurations extends Component {
         this.handleResize();
         window.addEventListener('resize', this.handleResize);
     }
+
+    componentDidUpdate(prevProps) {
+        const selected = this.props.selectedItem;
+        const previous = prevProps.selectedItem;
+        if (selected && selected.id && selected.id !== 'workarea' && (!previous || previous.id !== selected.id)) {
+            this.setState({ activeKey: 'node', collapse: false });
+        }
+    }
     
     componentWillUnmount() {
      window.removeEventListener('resize', this.handleResize);
@@ -94,7 +102,8 @@ class ImageMapConfigurations extends Component {
                 <div 
                     className={className} 
                     style={{ 
-                    background: isDarkTheme() === true ? '#2d2c2b' : '#FFFFFF', 
+                    background: 'var(--editor-surface)',
+                    color: 'var(--editor-text)', 
                     borderTopRightRadius: '10px',
                     borderBottomRightRadius: '10px',
                     marginTop: '2rem',
@@ -115,12 +124,12 @@ class ImageMapConfigurations extends Component {
                     style={{ height: '100%' }}
                     activeKey={activeKey}
                     onChange={onChangeTab}
-                    tabBarStyle={{ paddingTop: 60, bordertLeft: isDarkTheme() === true ? '1px solid #000000 !important' : '1px solid #e8e8e8 !important' }}
+                    tabBarStyle={{ paddingTop: 60, borderLeft: `1px solid ${editorPalette().border}`, color: editorPalette().text }}
                 >
-                    <Tabs.TabPane tab={<Icon name="cog" />} key="map" style={{ bordertLeft: isDarkTheme() === true ? '1px solid #000000 !important' : '1px solid #e8e8e8 !important' }}>
+                    <Tabs.TabPane tab={<Icon name="cog" />} key="map" style={{ borderLeft: `1px solid ${editorPalette().border}`, background: editorPalette().surface, color: editorPalette().text }}>
                         <MapProperties onChange={onChange} canvasRef={canvasRef} onChangeMessage={this.props.onChangeMessage} showLoading={this.props.showLoading}   />
                     </Tabs.TabPane>
-                    <Tabs.TabPane tab={<Icon name="cogs" />} key="node" style={{ bordertLeft: isDarkTheme() === true ? '1px solid #000000 !important' : '1px solid #e8e8e8 !important', backgroundColor: isDarkTheme() === true ?  '#333232': '#fff' }}>
+                    <Tabs.TabPane tab={<Icon name="cogs" />} key="node" style={{ borderLeft: `1px solid ${editorPalette().border}`, backgroundColor: editorPalette().surface, color: editorPalette().text }}>
                         <NodeProperties onChange={onChange} selectedItem={selectedItem} canvasRef={canvasRef} />
                     </Tabs.TabPane>
                     {/* <Tabs.TabPane tab={<Icon name="vine" prefix="fab" />} key="animations">

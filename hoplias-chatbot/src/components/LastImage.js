@@ -1,10 +1,13 @@
 import React from "react";
+import { useIntl } from 'react-intl';
 import { Card, CardBody, CardTitle, Container, Row, Col } from "reactstrap";
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 
-const LastImage = (props) => {
+const LastImage = () => {
+    const intl = useIntl();
     const ideogramReducer = useSelector((state) => state.ideogramReducer);
     const textData = ideogramReducer.ideogram_data ? ideogramReducer.ideogram_data.text_gff : "";
+    const text = (id, fallback) => intl.messages[id] || fallback;
 
     const handleDownload = () => {
         const blob = new Blob([textData], { type: 'text/plain' });
@@ -32,10 +35,10 @@ const LastImage = (props) => {
                           tag="h5"
                           className="text-muted mb-0"
                         >
-                          Arquivo TXT
+                          {text('ideogram.txt-file', 'TXT file')}
                         </CardTitle>
                         <span className="h4 font-weight-bold mb-0">
-                          Download
+                          {text('ideogram.download', 'Download')}
                         </span>
                       </div>
                       <Col className="col-auto">

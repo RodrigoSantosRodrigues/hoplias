@@ -4,6 +4,7 @@ import debounce from 'lodash/debounce';
 import i18n from 'i18next';
 import PropTypes, { bool } from 'prop-types';
 import { connect } from 'react-redux';
+import { useIntl } from 'react-intl';
 
 import ImageMapFooterToolbar from './ImageMapFooterToolbar';
 import ImageMapItems from './ImageMapItems';
@@ -15,7 +16,29 @@ import SandBox from '../sandbox/SandBox';
 import Container from '../common/Container';
 import CommonButton from '../common/CommonButton';
 import Canvas from '../canvas/Canvas';
-import { isDarkTheme } from '../../../helpers/Utils';
+import { editorPalette } from '../../../helpers/Utils';
+
+function openEditorUpload() {
+    const input = document.querySelector('.rde-editor-configurations input[type="file"]');
+    if (input) input.click();
+}
+
+function EditorEmptyCanvas() {
+    const intl = useIntl();
+    return (
+        <div className="editor-canvas-empty">
+            <div className="editor-canvas-empty-icon" aria-hidden="true">
+                <i className="fas fa-folder" />
+            </div>
+            <p>{intl.formatMessage({ id: 'kariotype.upload-label' })}</p>
+            <span>{intl.formatMessage({ id: 'kariotype.upload-file-label' })}</span>
+            <button type="button" className="editor-choose-file" onClick={openEditorUpload}>
+                <i className="fas fa-folder-open" />
+                {intl.formatMessage({ id: 'home.choose-file' })}
+            </button>
+        </div>
+    );
+}
 
 
 const propertiesToInclude = [
@@ -42,8 +65,11 @@ const propertiesToInclude = [
     'points',
     'loadType',
     'file_rgb_s3',
+    'file_gray_s3',
     'file_rgb_gcs',
     'file_gray_gcs',
+    'file_rgb_local',
+    'file_gray_local',
     'id_chromosome',
 ];
 
@@ -346,6 +372,13 @@ class ImageMapEditor extends Component {
                 } catch (error) {
                     console.error(error);
                 }
+                return;
+            }
+            if (selectedItem && selectedItem.group) {
+                selectedItem.set(changedKey, changedValue);
+                selectedItem.dirty = true;
+                selectedItem.group.dirty = true;
+                this.canvasRef.canvas.requestRenderAll();
                 return;
             }
             this.canvasRef.handler.set(changedKey, changedValue);
@@ -696,14 +729,12 @@ class ImageMapEditor extends Component {
     }
     
     applyDarkTheme(objects) {
-        if (!isDarkTheme()){
-            return objects;
-        }
+        const palette = editorPalette();
         return objects.map(obj => {
           if (obj.type === "image" && obj.id === "workarea") {
             return {
               ...obj,
-              backgroundColor: "#2d2d2d"
+              backgroundColor: palette.bg
             };
           }
       
@@ -716,7 +747,7 @@ class ImageMapEditor extends Component {
                 for (const char in obj.styles[line]) {
                   cleanedStyles[line][char] = {
                     ...obj.styles[line][char],
-                    fill: "#8f8f8f"
+                    fill: palette.text
                   };
                 }
               }
@@ -724,7 +755,7 @@ class ImageMapEditor extends Component {
       
             return {
               ...obj,
-              fill: "#8f8f8f",
+              fill: palette.text,
               stroke: null,
               strokeWidth: 0,
               fontSize: Number(obj.fontSize) || 16,
@@ -831,7 +862,33 @@ class ImageMapEditor extends Component {
             />
         );
         const content = (
-            <div className="rde-editor" style={{ height: '43.0rem' }}>
+            <div className="rde-editor">
+                <div className="rde-editor-header-toolbar">
+                    <ImageMapHeader 
+                        ideogram={this.state.ideogram} 
+                        onChangeMenu={this.props.onChangeMenu} 
+                        onLoading={this.props.onLoading} 
+                        onChangeLoading={this.props.onChangeLoading} 
+                        canvasRef={this.canvasRef} 
+                        selectedItem={selectedItem} 
+                        showLoading={this.showLoading} 
+                        onSelect={onSelect} 
+                        onChangeMessage={this.props.onChangeMessage} 
+                        onChangeCentromere={this.onChangeCentromere} 
+                        onChangeCentromereContinue={this.onChangeCentromereContinue}
+                        onChangeStepCentromere={this.props.onChangeStepCentromere} 
+                        stepCentromere={this.props.stepCentromere} 
+                        objectsEditCentromere={this.state.objectsEditCentromere} 
+                        objectsEditCentromereData={this.state.objectsEditCentromereData} 
+                        onChangeObjectsEditCentromere={this.onChangeObjectsEditCentromere} 
+                        onChangeObjectsEditCentromereData={this.onChangeObjectsEditCentromereData}
+                        onChangeAreaProcessFinal={this.onChangeAreaProcessFinal}
+                    />
+                    <div className="editor-status-pill">
+                        {title}
+                    </div>
+                </div>
+                <div className="rde-editor-workspace">
                 {(
                     (
                         this.props.imageProcessReducer.workArea && 
@@ -868,29 +925,7 @@ class ImageMapEditor extends Component {
                         activeThirdStep={true}
                     />
                 )}
-                <div className="rde-editor-canvas-container" style={{ height: '43.0rem' }}>
-                    <div className="rde-editor-header-toolbar" style={{ background: isDarkTheme() === true  ? '#313131' : '#FFFFFF'  }}>
-                        <ImageMapHeader 
-                            ideogram={this.state.ideogram} 
-                            onChangeMenu={this.props.onChangeMenu} 
-                            onLoading={this.props.onLoading} 
-                            onChangeLoading={this.props.onChangeLoading} 
-                            canvasRef={this.canvasRef} 
-                            selectedItem={selectedItem} 
-                            showLoading={this.showLoading} 
-                            onSelect={onSelect} 
-                            onChangeMessage={this.props.onChangeMessage} 
-                            onChangeCentromere={this.onChangeCentromere} 
-                            onChangeCentromereContinue={this.onChangeCentromereContinue}
-                            onChangeStepCentromere={this.props.onChangeStepCentromere} 
-                            stepCentromere={this.props.stepCentromere} 
-                            objectsEditCentromere={this.state.objectsEditCentromere} 
-                            objectsEditCentromereData={this.state.objectsEditCentromereData} 
-                            onChangeObjectsEditCentromere={this.onChangeObjectsEditCentromere} 
-                            onChangeObjectsEditCentromereData={this.onChangeObjectsEditCentromereData}
-                            onChangeAreaProcessFinal={this.onChangeAreaProcessFinal}
-                        />
-                    </div>
+                <div className="rde-editor-canvas-container">
                     <div
                         ref={(c) => { this.container = c; }}
                         className="rde-editor-canvas"
@@ -913,6 +948,9 @@ class ImageMapEditor extends Component {
                                 transaction: true,
                             }}
                         />
+                        {!this.props.imageProcessReducer.workArea && !this.props.imageProcessReducer.startedProcess && (
+                            <EditorEmptyCanvas />
+                        )}
                     </div>
                     <div className="rde-editor-footer-toolbar">
                         <ImageMapFooterToolbar 
@@ -922,6 +960,7 @@ class ImageMapEditor extends Component {
                             zoomRatio={zoomRatio} 
                         />
                     </div>
+                </div>
                 </div>
                 <ImageMapConfigurations
                     canvasRef={this.canvasRef}
@@ -964,7 +1003,6 @@ class ImageMapEditor extends Component {
         );
         return (
             <Container
-                title={title}
                 content={content}
                 loading={loading}
                 className=""

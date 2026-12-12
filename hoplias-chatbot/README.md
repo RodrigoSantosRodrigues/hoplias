@@ -55,6 +55,8 @@ pnpm dev
 
 Your app template should now be running on [localhost:3000](http://localhost:3000).
 
+Settings is shown only when the signed-in email is listed in `EMAIL_ADMINISTRATOR` on the api-service (see the Hoplias `README.md` and `env.example`). The menu reads `is_administrator` from `GET /user/me`.
+
 ## Development
 - for changes schemas in db
   - 1: `pnpm run db:generate`

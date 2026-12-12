@@ -47,8 +47,11 @@ video {
         transition: transform 0.3s linear;
         transform-origin: bottom right;
         &.preview {
+            top: 0;
+            right: 0;
+            bottom: 0;
             width: 100%;
-            height: 95%;
+            height: 100%;
             transform: scale(1);
             background: #fff;
             z-index: 1000;

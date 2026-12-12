@@ -269,6 +269,8 @@ mkdir -p data/documents
 
 Set `JWT_SIGNATURE_TOKEN` and `JWT_SECRET_KEY` to the same non-empty value. `ENV` must be `development`, `production`, or `testing` (the sample uses `development`). `HOST_DOCUMENTS_DIR`, `DB_API`, `APP_HOST`, `APP_PORT`, and `MAX_CONCURRENT_IO_LOAD_IMAGES` are required for the API process to start. `DB_USER` / `DB_PASSWORD` / `DB_PW` must match the MongoDB credentials.
 
+`EMAIL_ADMINISTRATOR` lists the emails allowed to open Settings and the `/admin` routes (comma-separated, compared case-insensitively). An empty value means no account is an administrator, so the chatbot hides Settings and the API rejects `/admin/status`. The api-service reads it from `.env`. `ADMIN_EMAILS` is still accepted when `EMAIL_ADMINISTRATOR` is unset.
+
 3. Start the full stack:
 
 ```bash

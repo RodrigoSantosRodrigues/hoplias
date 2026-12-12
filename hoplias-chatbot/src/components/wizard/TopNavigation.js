@@ -64,12 +64,13 @@ const TopNavigation = ({ className, disableNav, topNavClick, continueSecondStep,
                     to="#"
                     location={{}}
                     className="nav-link"
-                    // onClick={() => itemClick(stepItem, push)}
-                    // disabled={steps.indexOf(step) >= steps.length - 1}
                     disabled={true}
                   >
-                    <span>{stepItem.name}</span>
-                    <small>{stepItem.desc}</small>
+                    <span className="proto-step-index">{index + 1}</span>
+                    <span className="proto-step-copy">
+                      <span>{stepItem.name}</span>
+                      <small>{stepItem.desc}</small>
+                    </span>
                   </NavLink>
                 </li>
               );

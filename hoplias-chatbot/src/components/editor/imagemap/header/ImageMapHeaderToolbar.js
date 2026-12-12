@@ -73,6 +73,7 @@ class ImageMapHeaderToolbar extends Component {
         stopPolling: false,
         isPollingActive: false,
         callsError: 0,
+        canvasListOpen: false,
     }
    
     fetchData = this.fetchData.bind(this);
@@ -95,8 +96,14 @@ class ImageMapHeaderToolbar extends Component {
             this.props.showLoading(false);
             this.props.onChangeLoading(false);
             setTimeout(() => {
-                this.props.canvasRef.handler.clear(true);
-                this.props.canvasRef.handler.importJSON(JSON.stringify(this.props.workArea.objects));
+                const handler = this.props.canvasRef?.handler;
+                if (!handler || !this.props.workArea?.objects) {
+                    this.props.showLoading(false);
+                    this.props.onChangeLoading(false);
+                    return;
+                }
+                handler.clear(true);
+                handler.importJSON(JSON.stringify(this.props.workArea.objects));
                 this.props.showLoading(false);
                 this.props.onChangeLoading(false);
             }, 500);
@@ -145,6 +152,11 @@ class ImageMapHeaderToolbar extends Component {
     }
 
     componentDidUpdate(prevProps, prevState) {
+        if (prevProps.intl.locale !== this.props.intl.locale
+            && !this.props.workArea
+            && !this.props.imageProcessReducer.startedProcess) {
+            this.props.onChangeMessage(this.props.intl.formatMessage({ id: 'kariotype.message-import-image' }));
+        }
         if (
           prevProps.imageProcessReducer.continueThirdStep !== this.props.imageProcessReducer.continueThirdStep &&
           this.props.imageProcessReducer.continueThirdStep
@@ -490,14 +502,16 @@ class ImageMapHeaderToolbar extends Component {
     render() {
         const { canvasRef, selectedItem } = this.props;
         const isCropping = canvasRef?.handler?.interactionMode === 'crop';
+        const cropHandler = canvasRef?.handler?.cropHandler;
         return (
             <FlexBox className="rde-editor-header-toolbar-container" flex="1">
-                <FlexItem className="rde-canvas-toolbar rde-canvas-toolbar-list">
+                <FlexItem className={`rde-canvas-toolbar rde-canvas-toolbar-list${this.state.canvasListOpen ? ' open' : ''}`}>
                     <CommonButton
                         className="rde-action-btn"
                         shape="circle"
                         icon="layer-group"
                         tooltipTitle={i18n.t('action.canvas-list')}
+                        onClick={() => this.setState((state) => ({ canvasListOpen: !state.canvasListOpen }))}
                     />
                     <div className="rde-canvas-list">
                         <ImageMapList canvasRef={canvasRef} selectedItem={selectedItem} />
@@ -587,24 +601,24 @@ class ImageMapHeaderToolbar extends Component {
                         <CommonButton
                             className="rde-action-btn"
                             shape="circle"
-                            disabled={canvasRef ? !canvasRef.handler.cropHandler.validType() : true}
-                            onClick={() => canvasRef.handler.cropHandler.start()}
+                            disabled={!cropHandler?.validType()}
+                            onClick={() => canvasRef?.handler?.cropHandler?.start()}
                             icon="crop"
                             tooltipTitle={i18n.t('action.crop')}
                         />
                         <CommonButton
                             className="rde-action-btn"
                             shape="circle"
-                            disabled={canvasRef ? !canvasRef.handler.cropHandler.cropRect : true}
-                            onClick={() => canvasRef.handler.cropHandler.finish()}
+                            disabled={!cropHandler?.cropRect}
+                            onClick={() => canvasRef?.handler?.cropHandler?.finish()}
                             icon="check"
                             tooltipTitle={i18n.t('action.crop-save')}
                         />
                         <CommonButton
                             className="rde-action-btn"
                             shape="circle"
-                            disabled={canvasRef ? !canvasRef.handler.cropHandler.cropRect : true}
-                            onClick={() => canvasRef.handler.cropHandler.cancel()}
+                            disabled={!cropHandler?.cropRect}
+                            onClick={() => canvasRef?.handler?.cropHandler?.cancel()}
                             icon="times"
                             tooltipTitle={i18n.t('action.crop-cancel')}
                         />

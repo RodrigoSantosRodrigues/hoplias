@@ -2,7 +2,6 @@ import React, { Component } from 'react';
 import styled, { keyframes, css } from 'styled-components';
 import IntlMessages from '../../../helpers/IntlMessages';
 import { FlexBox, FlexItem } from '../flex';
-import { isDarkTheme } from '../../../helpers/Utils';
 import AiIcon from '../../../assets/images/ia-icon.png'
 
 const rotate = keyframes`
@@ -54,8 +53,9 @@ const StyledImage = styled.img`
 `;
 
 const TitleContainer = styled(FlexBox)`
-  background: ${isDarkTheme() ? '#242322' : '#FFFFFF'};
-  border-bottom: ${isDarkTheme() ? '0px solid #353535' : '0px solid #f3f3f3'};
+  background: var(--editor-bg);
+  border-bottom: 1px solid var(--editor-border);
+  color: var(--editor-text);
   align-items: center;
   flex-wrap: wrap;
 `;
@@ -68,7 +68,7 @@ class ImageMapTitle extends Component {
         <FlexItem flex="0 1 auto">
           <FlexBox className="rde-content-layout-title-title" justifyContent="flex-left" alignItems="left">
             {imageProcessReducer?.imageMetafase?.qtd_chromosomes ? (
-              <p className="ant-upload-text" style={{ paddingLeft: '1rem', color: isDarkTheme() ? '#838383' : '#353535' }}>
+              <p className="ant-upload-text" style={{ paddingLeft: '1rem', color: 'var(--editor-text)' }}>
                 {`${imageProcessReducer.imageMetafase.qtd_chromosomes} `}
                 <IntlMessages id="label.quantity-chromosome" />
               </p>

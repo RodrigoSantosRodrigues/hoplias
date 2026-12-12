@@ -4,7 +4,6 @@ import i18n from 'i18next';
 
 import UrlModal from '../../common/UrlModal';
 import FileUpload from '../../common/FileUpload';
-import { isDarkTheme } from '../../../../helpers/Utils';
 
 export default {
     render(canvasRef, form, data, onChangeMessage, showLoading) {
@@ -28,7 +27,7 @@ export default {
                     }
                 </Form.Item> */}
                
-                    <Form.Item className="rde-upload-file" label={i18n.t('common.file')} colon={true} style={{ background: isDarkTheme() === true ? '#313131' : '#FFFFFF' }}>
+                    <Form.Item className="rde-upload-file" label={i18n.t('common.file')} colon={true} style={{ background: 'transparent' }}>
                         {
                             getFieldDecorator('file', {
                                 rules: [{
@@ -37,7 +36,7 @@ export default {
                                 }],
                                 initialValue: data.file,
                             })(
-                                <FileUpload accept="image/*"  style={{ background: isDarkTheme() === true ? '#313131' : '#FFFFFF' }} onChangeMessage={onChangeMessage} showLoading={showLoading} />,
+                                <FileUpload accept="image/*,.tif,.tiff,.png,.jpg,.jpeg" style={{ background: 'var(--editor-well)' }} onChangeMessage={onChangeMessage} showLoading={showLoading} />,
                             )
                         }
                     </Form.Item>

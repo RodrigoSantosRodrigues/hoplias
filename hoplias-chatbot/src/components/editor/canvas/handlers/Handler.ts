@@ -707,9 +707,7 @@ class Handler implements HandlerOptions {
         if (obj.type === 'image') {
             createdObj = this.addImage(newOption);
         } else if (obj.type === 'group') {
-            const objects = this.addGroup(newOption, centered, loaded);
-            const groupOption = Object.assign({}, newOption, { objects, name: 'New Group' });
-            createdObj = this.fabricObjects[obj.type].create(groupOption);
+            createdObj = this.buildGroup(obj);
         } else {
             createdObj = this.fabricObjects[obj.type].create(newOption);
         }
@@ -770,10 +768,79 @@ class Handler implements HandlerOptions {
      * @param {boolean} [loaded=false]
      * @returns
      */
-    public addGroup = (obj: FabricGroup, centered = true, loaded = false) => {
-        return obj.objects.map(child => {
-            return this.add(child, centered, loaded);
+    /**
+     * Classifier groups store each polygon with left/top at the minimum of its
+     * own points. Fabric's toJSON stores those children relative to the group.
+     * Rebuilding a relative group as if the points were still absolute stacks
+     * every ruler on top of the others.
+     */
+    private groupChildrenAreRelative = (obj: FabricObjectOption) => {
+        const children = (obj as FabricGroup).objects || [];
+        return children.some((child: any) => {
+            if (!Array.isArray(child.points) || !child.points.length) {
+                return false;
+            }
+            const minX = Math.min(...child.points.map((point) => point.x));
+            const minY = Math.min(...child.points.map((point) => point.y));
+            return Math.abs((child.left || 0) - minX) > 1 || Math.abs((child.top || 0) - minY) > 1;
         });
+    }
+
+    private toFabricOption = (obj: FabricObjectOption) => {
+        const { editable, defaultOption } = this;
+        const option: any = {
+            hasControls: editable,
+            hasBorders: editable,
+            selectable: editable,
+            lockMovementX: !editable,
+            lockMovementY: !editable,
+            hoverCursor: !editable ? 'pointer' : 'move',
+        };
+        if (obj.type === 'i-text') {
+            option.editable = false;
+        } else {
+            option.editable = editable;
+        }
+        if (editable && this.workarea.layout === 'fullscreen') {
+            option.scaleX = this.workarea.scaleX;
+            option.scaleY = this.workarea.scaleY;
+        }
+        return Object.assign({}, defaultOption, obj, {
+            container: this.container.id,
+            editable,
+        }, option);
+    }
+
+    private buildObject = (obj: FabricObjectOption) => {
+        if (!obj || obj.superType === 'link') {
+            return null;
+        }
+        if (obj.type === 'group') {
+            return this.buildGroup(obj);
+        }
+        const newOption = this.toFabricOption(obj);
+        if (obj.type === 'image') {
+            return this.addImage(newOption);
+        }
+        if (obj.type === 'svg' || !this.fabricObjects[obj.type]) {
+            return null;
+        }
+        return this.fabricObjects[obj.type].create(newOption);
+    }
+
+    private buildGroup = (obj: FabricObjectOption) => {
+        const relative = this.groupChildrenAreRelative(obj);
+        const children = ((obj as FabricGroup).objects || [])
+            .map((child) => this.buildObject(child))
+            .filter(Boolean);
+        const groupOption = this.toFabricOption(obj);
+        delete groupOption.objects;
+        groupOption.subTargetCheck = true;
+        return new fabric.Group(children, groupOption, relative);
+    }
+
+    public addGroup = (obj: FabricGroup, centered = true, loaded = false) => {
+        return (obj.objects || []).map(child => this.buildObject(child)).filter(Boolean);
     }
 
     /**
@@ -1587,7 +1654,9 @@ class Handler implements HandlerOptions {
                 callback(this.canvas);
             }
         }, 300);
-        this.canvas.setZoom(1);
+        if (workarea.src) {
+            this.canvas.setZoom(1);
+        }
     }
 
     /**

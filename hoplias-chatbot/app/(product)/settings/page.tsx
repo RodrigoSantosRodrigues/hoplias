@@ -1,7 +1,20 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useIntl } from 'react-intl';
 import api from '../../../src/services/api-service';
+import { getMe } from '../../../src/services/user-service';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 const SERVICE_NAMES = ['api-service', 'gateway', 'segmentation', 'classification', 'ideogram', 'redis', 'rabbitmq', 'mongo'];
 const INTEGRATION_NAMES = ['email', 's3', 'gcp', 'local'];
@@ -40,10 +53,15 @@ function safeStatus(payload) {
 }
 
 export default function SettingsPage() {
+  const intl = useIntl();
+  const router = useRouter();
+  const text = (id, fallback) => intl.messages[id] || fallback;
+  const [allowed, setAllowed] = useState(false);
   const [status, setStatus] = useState(null);
   const [error, setError] = useState('');
   const [queue, setQueue] = useState('centromere_queue');
   const [pending, setPending] = useState(false);
+  const [confirmPurge, setConfirmPurge] = useState(false);
 
   async function load() {
     setError('');
@@ -52,18 +70,29 @@ export default function SettingsPage() {
       setStatus(safeStatus(response.data));
     } catch (loadError) {
       const code = loadError?.response?.status;
-      setError(code === 403 ? 'Administrator session required' : 'Status unavailable');
+      setStatus(null);
+      setError(code === 403
+        ? text('settings.admin-required', 'Administrator session required')
+        : text('settings.status-unavailable', 'Status unavailable'));
     }
   }
 
   useEffect(() => {
-    load();
+    getMe()
+      .then((response) => response.data?.data || response.data)
+      .then((profile) => {
+        if (!profile?.is_administrator) {
+          router.replace('/home');
+          return;
+        }
+        setAllowed(true);
+        load();
+      })
+      .catch(() => router.replace('/home'));
   }, []);
 
   async function purge() {
     if (!QUEUE_NAMES.includes(queue)) return;
-    const confirmed = window.confirm(`Clear pending messages in ${queue}?`);
-    if (!confirmed) return;
     setError('');
     setPending(true);
     try {
@@ -71,57 +100,93 @@ export default function SettingsPage() {
       await load();
     } catch (purgeError) {
       const code = purgeError?.response?.status;
-      setError(code === 403 ? 'Administrator session required' : 'Could not purge the queue');
+      setError(code === 403
+        ? text('settings.admin-required', 'Administrator session required')
+        : text('settings.purge-failed', 'Could not purge the queue'));
     } finally {
       setPending(false);
+      setConfirmPurge(false);
     }
   }
 
+  if (!allowed) return null;
+
   return (
-    <main>
-      <h1>Settings</h1>
-      <button type="button" className="btn ghost" onClick={load}>Refresh status</button>
-      {error && <p className="error">{error}</p>}
+    <main className="settings-page">
+      <header className="settings-header">
+        <div>
+          <h1>{text('menu.settings', 'Settings')}</h1>
+          <p className="muted">{text('settings.monitor-detail', 'Service health, integrations, and analysis queues.')}</p>
+        </div>
+        <button type="button" className="btn ghost" onClick={load}>{text('settings.refresh', 'Refresh status')}</button>
+      </header>
+      {error && <section className="card"><p className="error">{error}</p></section>}
       {status && (
         <>
           <section className="card">
-            <h2>Services</h2>
-            {Object.entries(status.services).map(([name, item]) => (
-              <div className="status-row" key={name}>
-                <span>{name}</span>
-                <span>{item.reachable ? 'reachable' : 'down'}</span>
-              </div>
-            ))}
+            <h2>{text('settings.services', 'Services')}</h2>
+            <div className="monitor-grid">
+              {Object.entries(status.services).map(([name, item]) => (
+                <article className="monitor-item" key={name}>
+                  <span className={item.reachable ? 'dot ok' : 'dot bad'} />
+                  <strong>{name}</strong>
+                  <span className="muted">{item.reachable ? text('settings.reachable', 'reachable') : text('settings.down', 'down')}</span>
+                </article>
+              ))}
+            </div>
           </section>
-          <section className="card" style={{ marginTop: 16 }}>
-            <h2>Integrations</h2>
-            {Object.entries(status.integrations).map(([name, item]) => (
-              <div className="status-row" key={name}>
-                <span>{name}</span>
-                <span>{item.configured ? 'configured' : 'off'} · {item.reachable ? 'reachable' : 'not reachable'}</span>
-              </div>
-            ))}
+          <section className="card">
+            <h2>{text('settings.integrations', 'Integrations')}</h2>
+            <div className="monitor-grid">
+              {Object.entries(status.integrations).map(([name, item]) => (
+                <article className="monitor-item" key={name}>
+                  <span className={item.reachable ? 'dot ok' : 'dot bad'} />
+                  <strong>{name}</strong>
+                  <span className="muted">
+                    {item.configured ? text('settings.configured', 'configured') : text('settings.off', 'off')}
+                    {' · '}
+                    {item.reachable ? text('settings.reachable', 'reachable') : text('settings.not-reachable', 'not reachable')}
+                  </span>
+                </article>
+              ))}
+            </div>
           </section>
-          <section className="card" style={{ marginTop: 16 }}>
-            <h2>Queues</h2>
-            <p className="muted">Stuck analyses: {status.stuck.count}</p>
+          <section className="card">
+            <h2>{text('settings.queues', 'Queues')}</h2>
+            <p className="muted">{text('settings.stuck', 'Stuck analyses')}: {status.stuck.count}</p>
             {status.queues.map((item) => (
               <div className="status-row" key={item.name}>
                 <span>{item.name}</span>
-                <span>{item.unavailable ? 'unavailable' : item.messages}</span>
+                <span>{item.unavailable ? text('settings.unavailable', 'unavailable') : item.messages}</span>
               </div>
             ))}
-            <label className="field">Queue
+            <label className="field">{text('settings.queue', 'Queue')}
               <select value={queue} onChange={(event) => setQueue(event.target.value)}>
                 {QUEUE_NAMES.map((name) => (
                   <option key={name} value={name}>{name}</option>
                 ))}
               </select>
             </label>
-            <button type="button" className="btn" onClick={purge} disabled={pending}>Clear queue</button>
+            <button type="button" className="btn" onClick={() => setConfirmPurge(true)} disabled={pending}>
+              {text('settings.clear-queue', 'Clear queue')}
+            </button>
           </section>
         </>
       )}
+      <AlertDialog open={confirmPurge} onOpenChange={setConfirmPurge}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{text('settings.clear-title', 'Clear this queue?')}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {text('settings.clear-detail', 'Pending messages in this queue will be removed.')} {queue}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{text('chrome.cancel', 'Cancel')}</AlertDialogCancel>
+            <AlertDialogAction onClick={purge}>{text('settings.clear-confirm', 'Clear')}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </main>
   );
 }

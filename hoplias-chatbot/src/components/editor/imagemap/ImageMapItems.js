@@ -101,13 +101,17 @@ class ImageMapItems extends Component {
     }
 
     componentWillUnmount() {
+        this.unmounted = true;
         const { canvasRef } = this.props;
         this.detachEventListener(canvasRef);
     }
 
     waitForCanvasRender = (canvas) => {
         setTimeout(() => {
-            if (canvas) {
+            if (this.unmounted) {
+                return;
+            }
+            if (canvas?.canvas?.wrapperEl) {
                 this.attachEventListener(canvas);
                 return;
             }
@@ -117,17 +121,25 @@ class ImageMapItems extends Component {
     };
 
     attachEventListener = (canvas) => {
-        canvas.canvas.wrapperEl.addEventListener('dragenter', this.events.onDragEnter, false);
-        canvas.canvas.wrapperEl.addEventListener('dragover', this.events.onDragOver, false);
-        canvas.canvas.wrapperEl.addEventListener('dragleave', this.events.onDragLeave, false);
-        canvas.canvas.wrapperEl.addEventListener('drop', this.events.onDrop, false);
+        const el = canvas?.canvas?.wrapperEl;
+        if (!el) {
+            return;
+        }
+        el.addEventListener('dragenter', this.events.onDragEnter, false);
+        el.addEventListener('dragover', this.events.onDragOver, false);
+        el.addEventListener('dragleave', this.events.onDragLeave, false);
+        el.addEventListener('drop', this.events.onDrop, false);
     }
 
     detachEventListener = (canvas) => {
-        canvas.canvas.wrapperEl.removeEventListener('dragenter', this.events.onDragEnter);
-        canvas.canvas.wrapperEl.removeEventListener('dragover', this.events.onDragOver);
-        canvas.canvas.wrapperEl.removeEventListener('dragleave', this.events.onDragLeave);
-        canvas.canvas.wrapperEl.removeEventListener('drop', this.events.onDrop);
+        const el = canvas?.canvas?.wrapperEl;
+        if (!el) {
+            return;
+        }
+        el.removeEventListener('dragenter', this.events.onDragEnter);
+        el.removeEventListener('dragover', this.events.onDragOver);
+        el.removeEventListener('dragleave', this.events.onDragLeave);
+        el.removeEventListener('drop', this.events.onDrop);
     }
 
     /* eslint-disable react/sort-comp, react/prop-types */
@@ -301,7 +313,7 @@ class ImageMapItems extends Component {
                 draggable
                 onClick={e => this.handlers.onDrawingItem(item)}
                 className="rde-editor-items-item"
-                style={{ background: isDarkTheme() === true ? '#2d2c2b' : '#FFFFFF', borderBottom: 0 }}
+                style={{ background: 'var(--editor-panel)', borderBottom: 0 }}
             >
                 <span  className="rde-editor-items-item-icon">
                     <Icon name={item.icon.name} prefix={item.icon.prefix} style={item.icon.style} />
@@ -322,7 +334,7 @@ class ImageMapItems extends Component {
                 onDragStart={e => this.events.onDragStart(e, item)}
                 onDragEnd={e => this.events.onDragEnd(e, item)}
                 className="rde-editor-items-item"
-                style={{ background: isDarkTheme() === true ? '#2d2c2b' : '#FFFFFF', borderBottom: 0}}
+                style={{ background: 'var(--editor-panel)', borderBottom: 0}}
             >
                 <span className="rde-editor-items-item-icon">
                     {item.icon?.name ? <Icon name={item.icon.name} prefix={item.icon.prefix} style={item.icon.style} /> : null}
@@ -358,12 +370,10 @@ class ImageMapItems extends Component {
             <div 
                 className={className} 
                 style={{ 
-                    background: isDarkTheme() === true ? '#2d2c2b' : '#FFFFFF', 
-                    width: '15%' ,
-                    borderTopLeftRadius: '10px',
+                    background: 'var(--editor-panel)',
                 }} 
             >
-                <FlexBox flex="1" flexDirection="column" style={{ height: '100%', background: isDarkTheme() === true ? '#2d2c2b' : '#FFFFFF', borderTopLeftRadius: '10px',  }}>
+                <FlexBox flex="1" flexDirection="column" style={{ height: '100%', background: 'var(--editor-panel)', borderTopLeftRadius: '10px',  }}>
                     {/* <FlexBox justifyContent="center" alignItems="center" style={{ height: 40, background: 'rgba(0,0,0,0)' }}>
                         <CommonButton
                             icon={collapse ? 'angle-double-right' : 'angle-double-left'}
@@ -398,7 +408,7 @@ class ImageMapItems extends Component {
                                             }
                                         </FlexBox>
                                     ) : (
-                                        <Collapse style={false ? {pointerEvents: "none", opacity: "0.4", width: '70%', background: isDarkTheme() === true ? '#2d2c2b' : '#FFFFFF'} : {width: '70%', background: isDarkTheme() === true ? '#2d2c2b' : '#FFFFFF' }} bordered={false} activeKey={activeKey.length ? activeKey : Object.keys(descriptors)} onChange={this.handlers.onChangeActiveKey}>
+                                        <Collapse style={false ? {pointerEvents: "none", opacity: "0.4", width: '70%', background: 'var(--editor-panel)'} : {width: '70%', background: 'var(--editor-panel)' }} bordered={false} activeKey={activeKey.length ? activeKey : Object.keys(descriptors)} onChange={this.handlers.onChangeActiveKey}>
                                             {
                                                 Object.keys(descriptors).map(key => (
                                                     this.renderItems(descriptors[key])

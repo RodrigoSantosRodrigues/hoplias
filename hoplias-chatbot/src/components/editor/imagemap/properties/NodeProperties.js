@@ -5,7 +5,7 @@ import createFieldForm from '../../common/createFieldForm';
 import PropertyDefinition from './PropertyDefinition';
 import Scrollbar from '../../common/Scrollbar';
 import { FlexBox } from '../../flex';
-import { isDarkTheme } from '../../../../helpers/Utils';
+import { editorPalette } from '../../../../helpers/Utils';
 
 const { Panel } = Collapse;
 
@@ -40,6 +40,7 @@ class NodeProperties extends Component {
         return (
             <Scrollbar>
                 <Form
+                    key={selectedItem ? selectedItem.id : 'empty'}
                     layout="horizontal"
                     colon={false}
                     onValuesChange={(changedValues, allValues) => {
@@ -47,7 +48,7 @@ class NodeProperties extends Component {
                         onChange(selectedItem, changedValues, allValues);
                     }}
                 >
-                    <Collapse bordered={false} style={{ backgroundColor: isDarkTheme() ? '#333232' : '#fff' }}>
+                    <Collapse bordered={false} style={{ backgroundColor: editorPalette().surface, color: editorPalette().text }}>
                         {selectedItem && PropertyDefinition[selectedItem.type] ? (
                             Object.keys(PropertyDefinition[selectedItem.type]).map((key) => (
                                 <Panel key={key} header={PropertyDefinition[selectedItem.type][key].title} showArrow={showArrow}>
@@ -58,7 +59,7 @@ class NodeProperties extends Component {
                             <FlexBox
                                 justifyContent="center"
                                 alignItems="center"
-                                style={{ width: '100%', height: '100%', color: 'rgba(0, 0, 0, 0.45)', fontSize: 16, padding: 16 }}
+                                style={{ width: '100%', height: '100%', color: editorPalette().muted, fontSize: 16, padding: 16 }}
                             >
                                 <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No Data" />
                             </FlexBox>

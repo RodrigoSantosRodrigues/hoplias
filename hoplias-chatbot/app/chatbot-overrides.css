@@ -91,3 +91,26 @@ header select:focus-visible {
 .border-input:focus-visible {
   border-color: hsl(var(--input)) !important;
 }
+
+header button[data-testid="sidebar-toggle-button"] {
+  color: hsl(var(--foreground));
+  background: hsl(var(--secondary));
+  border-color: hsl(var(--foreground) / 0.35);
+}
+
+header button[data-testid="sidebar-toggle-button"] svg {
+  color: hsl(var(--foreground));
+  width: 18px;
+  height: 18px;
+}
+
+[data-sidebar="footer"] select.sidebar-locale {
+  height: 2.5rem !important;
+  min-height: 2.5rem !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 0.5rem !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  line-height: 2.5rem !important;
+}

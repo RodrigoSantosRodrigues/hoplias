@@ -170,8 +170,11 @@ export default function AuthForm({ mode, initialCode = '' }) {
               loop
               muted
               playsInline
+              preload="metadata"
+              poster="/video/7020026_dna.jpg"
               className="absolute inset-0 h-full w-full object-cover"
             >
+              <source src="/video/7020026_dna.webm" type="video/webm" />
               <source src="/video/7020026_dna.mp4" type="video/mp4" />
             </video>
             <div className="relative z-10 flex h-full min-h-[280px] flex-col justify-end gap-3 bg-gradient-to-t from-black/70 to-transparent p-8 text-white">
@@ -184,7 +187,7 @@ export default function AuthForm({ mode, initialCode = '' }) {
                 </span>
               </div>
               <p className="text-sm leading-relaxed">
-                {intl.messages['home.label-video-2'] || 'Chromosomal analyses with CNN and ML.'}
+                {intl.messages['home.label-video-2'] || 'CHROMOSOMAL ANALYSES WITH AUTOMATIC IDENTIFICATION.'}
               </p>
             </div>
           </div>

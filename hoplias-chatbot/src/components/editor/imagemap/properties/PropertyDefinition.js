@@ -32,6 +32,10 @@ export default {
             title: 'General',
             component: GeneralProperty,
         },
+        style: {
+            title: 'Style',
+            component: StyleProperty,
+        },
         shadow: {
             title: 'Shadow',
             component: ShadowProperty,

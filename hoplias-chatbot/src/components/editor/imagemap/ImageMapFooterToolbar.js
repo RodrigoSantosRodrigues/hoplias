@@ -2,9 +2,19 @@ import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { Button, Tooltip } from 'antd';
 import i18n from 'i18next';
+import { useIntl } from 'react-intl';
 import Switch from 'rc-switch';
 import CommonButton from '../common/CommonButton';
-import { isDarkTheme } from '../../../helpers/Utils';
+
+function ReadyMark() {
+    const intl = useIntl();
+    return (
+        <span className="editor-ready">
+            <i className="fas fa-check-circle" />
+            {intl.formatMessage({ id: 'editor.ready' })}
+        </span>
+    );
+}
 
 class ImageMapFooterToolbar extends Component {
     static propTypes = {
@@ -25,13 +35,17 @@ class ImageMapFooterToolbar extends Component {
     }
 
     componentWillUnmount() {
+        this.unmounted = true;
         const { canvasRef } = this.props;
         this.detachEventListener(canvasRef);
     }
 
     waitForCanvasRender = (canvas) => {
         setTimeout(() => {
-            if (canvas) {
+            if (this.unmounted) {
+                return;
+            }
+            if (canvas?.canvas?.wrapperEl) {
                 this.attachEventListener(canvas);
                 return;
             }
@@ -41,6 +55,9 @@ class ImageMapFooterToolbar extends Component {
     };
 
     attachEventListener = (canvasRef) => {
+        if (!canvasRef?.canvas?.wrapperEl) {
+            return;
+        }
         canvasRef.canvas.wrapperEl.addEventListener(
             'keydown',
             (e) => {
@@ -52,6 +69,9 @@ class ImageMapFooterToolbar extends Component {
     };
 
     detachEventListener = (canvasRef) => {
+        if (!canvasRef?.canvas?.wrapperEl) {
+            return;
+        }
         canvasRef.canvas.wrapperEl.removeEventListener('keydown', this.events.keydown);
     }
 
@@ -102,7 +122,9 @@ class ImageMapFooterToolbar extends Component {
         }
         const zoomValue = parseInt((zoomRatio * 100).toFixed(2), 10);
         return (
-            <React.Fragment>
+            <div className="editor-footer-bar">
+                <ReadyMark />
+                <div className="editor-footer-tools">
                 <div className="rde-editor-footer-toolbar-interaction" style={{ marginBottom: '5px' }}>
                     <Button.Group>
                         <CommonButton
@@ -110,9 +132,9 @@ class ImageMapFooterToolbar extends Component {
                             style={{ 
                                 borderBottomLeftRadius: '8px', 
                                 borderTopLeftRadius: '8px', 
-                                background: isDarkTheme() ? '#424242' : '#23a8a8',
-                                borderColor: isDarkTheme() ? '#313131' : '#23a8a8',
-                                color: isDarkTheme() ? 'black' : '##fff',
+                                background: interactionMode === 'selection' ? 'hsl(var(--primary))' : 'var(--editor-surface)',
+                                borderColor: 'var(--editor-border)',
+                                color: interactionMode === 'selection' ? 'hsl(var(--primary-foreground))' : 'var(--editor-text)',
                             }}
                             onClick={(e) => {
                                 this.handlers.selection();
@@ -125,8 +147,9 @@ class ImageMapFooterToolbar extends Component {
                             style={{ 
                                 borderBottomRightRadius: '8px', 
                                 borderTopRightRadius: '8px', 
-                                background: isDarkTheme() ? '#424242' : '#fff' ,
-                                borderColor: isDarkTheme() ? '#313131' : '#fff',
+                                background: interactionMode === 'grab' ? 'hsl(var(--primary))' : 'var(--editor-surface)',
+                                borderColor: 'var(--editor-border)',
+                                color: interactionMode === 'grab' ? 'hsl(var(--primary-foreground))' : 'var(--editor-text)',
                             }}
                             onClick={(e) => {
                                 this.handlers.grab();
@@ -142,8 +165,9 @@ class ImageMapFooterToolbar extends Component {
                             style={{ 
                                 borderBottomLeftRadius: '8px', 
                                 borderTopLeftRadius: '8px',
-                                background: isDarkTheme() ? '#424242' : '#fff' ,
-                                borderColor: isDarkTheme() ? '#313131' : '#fff',
+                                background: 'var(--editor-surface)',
+                                borderColor: 'var(--editor-border)',
+                                color: 'var(--editor-text)',
                             }}
                             onClick={() => { canvasRef.handler.zoomHandler.zoomOut(); }}
                             icon="search-minus"
@@ -151,8 +175,9 @@ class ImageMapFooterToolbar extends Component {
                         />
                         <CommonButton
                             style={{ 
-                                background: isDarkTheme() ? '#424242' : '#fff' ,
-                                borderColor: isDarkTheme() ? '#313131' : '#fff',
+                                background: 'var(--editor-surface)',
+                                borderColor: 'var(--editor-border)',
+                                color: 'var(--editor-text)',
                             }}
                             onClick={() => { canvasRef.handler.zoomHandler.zoomOneToOne(); }}
                             tooltipTitle={i18n.t('action.one-to-one')}
@@ -161,8 +186,9 @@ class ImageMapFooterToolbar extends Component {
                         </CommonButton>
                         <CommonButton
                             style={{ 
-                                background: isDarkTheme() ? '#424242' : '#fff' ,
-                                borderColor: isDarkTheme() ? '#313131' : '#fff',
+                                background: 'var(--editor-surface)',
+                                borderColor: 'var(--editor-border)',
+                                color: 'var(--editor-text)',
                             }}
                             onClick={() => { canvasRef.handler.zoomHandler.zoomToFit(); }}
                             tooltipTitle={i18n.t('action.fit')}
@@ -172,8 +198,9 @@ class ImageMapFooterToolbar extends Component {
                             style={{ 
                                 borderBottomRightRadius: '8px', 
                                 borderTopRightRadius: '8px',
-                                background: isDarkTheme() ? '#424242' : '#fff' ,
-                                borderColor: isDarkTheme() ? '#313131' : '#fff',
+                                background: 'var(--editor-surface)',
+                                borderColor: 'var(--editor-border)',
+                                color: 'var(--editor-text)',
                             }}
                             onClick={() => { canvasRef.handler.zoomHandler.zoomIn(); }}
                             icon="search-plus"
@@ -188,7 +215,8 @@ class ImageMapFooterToolbar extends Component {
                         </Tooltip>
                     </div>
                 )}
-            </React.Fragment>
+                </div>
+            </div>
         );
     }
 }

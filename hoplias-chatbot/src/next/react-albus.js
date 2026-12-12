@@ -14,7 +14,10 @@ export function Wizard({ children, render }) {
     const list = nextSteps || [];
     stepsRef.current = list;
     setSteps(list);
-    setStep((current) => (current && current.id ? current : list[0] || { id: null }));
+    setStep((current) => {
+      if (!current || !current.id) return list[0] || { id: null };
+      return list.find((item) => item.id === current.id) || current;
+    });
   }, []);
 
   const push = useCallback((id) => {
@@ -65,6 +68,11 @@ export function Steps({ children, step }) {
   const wizard = useContext(WizardContext);
   const items = React.Children.toArray(children);
 
+  const signature = items.map((child) => {
+    const props = child.props || {};
+    return `${props.id || ''}|${props.name || ''}|${props.desc || ''}`;
+  }).join('||');
+
   useLayoutEffect(() => {
     if (!wizard || !wizard.init) return;
     wizard.init(items.map((child) => {
@@ -74,9 +82,7 @@ export function Steps({ children, step }) {
       delete config.render;
       return config;
     }));
-    // Register the declared steps once for this wizard.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [signature]);
 
   const activeId = (step || wizard?.step || {}).id;
   return items.find((child) => child.props && child.props.id === activeId) || null;

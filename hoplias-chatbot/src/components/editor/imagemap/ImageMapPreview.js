@@ -22,11 +22,14 @@ import { isDarkTheme } from '../../../helpers/Utils';
 const ScrollableContainer = styled.div`
   position: absolute;
   top: 49px;
-  right: 28px;
+  right: 0;
+  bottom: 0;
   width: 70%;
-  height: calc(100% - 50px);
+  height: auto;
   overflow-y: scroll;
   overflow-x: hidden;
+  padding-bottom: 160px;
+  box-sizing: border-box;
 
   /* Estilos do scroll */
   &::-webkit-scrollbar {
@@ -34,7 +37,7 @@ const ScrollableContainer = styled.div`
   }
 
   &::-webkit-scrollbar-track {
-    background: ${({ dark }) => (dark ? '#444' : '#eee')};
+    background: var(--editor-well);
   }
 
   &::-webkit-scrollbar-thumb {
@@ -560,7 +563,7 @@ class ImageMapPreview extends Component {
         }
 
         return (
-            <div className={previewClassName} style={{ background: isDarkTheme() === true ? '#2d2c2b' : '#FFFFFF'}}>
+            <div className={previewClassName} style={{ background: 'var(--editor-panel)' }}>
                 <div ref={(c) => { this.container = c; }} style={{ display: 'flex', flex: '1', height: '41px' }}>
                     <Grid item xs={4}>
                         <Canvas

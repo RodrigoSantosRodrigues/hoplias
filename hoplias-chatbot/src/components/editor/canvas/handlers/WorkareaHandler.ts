@@ -168,6 +168,9 @@ class WorkareaHandler {
         const imageFromUrl = (src: string) => {
             // @ts-ignore
             fabric.Image.fromURL(src, (img: any) => {
+                if (!img || !img.width || !img.height) {
+                    return;
+                }
                 let scaleX = canvas.getWidth() / img.width;
                 let scaleY = canvas.getHeight() / img.height;
                 if (img.height >= img.width) {
@@ -234,7 +237,24 @@ class WorkareaHandler {
                 src: null,
                 file: null,
             });
-            imageFromUrl(source as string);
+            const width = workarea.width;
+            const height = workarea.height;
+            if (width && height) {
+                let scaleX = canvas.getWidth() / width;
+                let scaleY = canvas.getHeight() / height;
+                if (height >= width) {
+                    scaleX = scaleY;
+                    if (canvas.getWidth() < width * scaleX) {
+                        scaleX = scaleX * (canvas.getWidth() / (width * scaleX));
+                    }
+                } else if (canvas.getHeight() < height * scaleX) {
+                    scaleX = scaleX * (canvas.getHeight() / (height * scaleX));
+                }
+                const center = canvas.getCenter();
+                canvas.setViewportTransform([1, 0, 0, 1, 0, 0]);
+                this.handler.zoomHandler.zoomToPoint(new fabric.Point(center.left, center.top), scaleX);
+                canvas.renderAll();
+            }
             return;
         }
         if (source instanceof File) {
@@ -337,7 +357,24 @@ class WorkareaHandler {
                 src: null,
                 file: null,
             });
-            imageFromUrl(source as string);
+            const width = workarea.width;
+            const height = workarea.height;
+            if (width && height) {
+                let scaleX = canvas.getWidth() / width;
+                let scaleY = canvas.getHeight() / height;
+                if (height >= width) {
+                    scaleX = scaleY;
+                    if (canvas.getWidth() < width * scaleX) {
+                        scaleX = scaleX * (canvas.getWidth() / (width * scaleX));
+                    }
+                } else if (canvas.getHeight() < height * scaleX) {
+                    scaleX = scaleX * (canvas.getHeight() / (height * scaleX));
+                }
+                const center = canvas.getCenter();
+                canvas.setViewportTransform([1, 0, 0, 1, 0, 0]);
+                this.handler.zoomHandler.zoomToPoint(new fabric.Point(center.left, center.top), scaleX);
+                canvas.renderAll();
+            }
             return;
         }
         if (source instanceof File) {

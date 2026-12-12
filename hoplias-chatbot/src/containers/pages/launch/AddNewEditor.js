@@ -7,7 +7,7 @@ import { connect, useDispatch, useSelector } from 'react-redux';
 import StepComponent from '../../../components/stepers/EditorStep';
 import { addTodoItem } from '../../../redux/actions';
 import { getById } from '../../../services/kariotype-service';
-import { isDarkTheme } from '../../../helpers/Utils';
+import { editorPalette } from '../../../helpers/Utils';
 registerLocale('ptBR', ptBR);
 
 const AddNewEditor = (props) => {
@@ -100,10 +100,7 @@ const AddNewEditor = (props) => {
               }
             
               const updatedWorkArea = { ...kario.canva };
-
-              if (isDarkTheme()) {
-                updatedWorkArea.objects = applyDarkTheme(updatedWorkArea.objects);
-              }
+              updatedWorkArea.objects = applyEditorTheme(updatedWorkArea.objects);
 
               dispatch({
                 type: 'WORK_AREA',
@@ -148,12 +145,13 @@ const AddNewEditor = (props) => {
     }
   }, []);
 
-  function applyDarkTheme(objects) {
+  function applyEditorTheme(objects) {
+    const palette = editorPalette();
     return objects.map(obj => {
       if (obj.type === "image" && obj.id === "workarea") {
         return {
           ...obj,
-          backgroundColor: "#2d2d2d"
+          backgroundColor: palette.bg
         };
       }
   
@@ -166,7 +164,7 @@ const AddNewEditor = (props) => {
             for (const char in obj.styles[line]) {
               cleanedStyles[line][char] = {
                 ...obj.styles[line][char],
-                fill: "#8f8f8f"
+                fill: palette.text
               };
             }
           }
@@ -174,7 +172,7 @@ const AddNewEditor = (props) => {
   
         return {
           ...obj,
-          fill: "#8f8f8f",
+          fill: palette.text,
           stroke: null,
           strokeWidth: 0,
           fontSize: Number(obj.fontSize) || 16,

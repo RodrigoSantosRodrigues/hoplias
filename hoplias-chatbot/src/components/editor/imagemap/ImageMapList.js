@@ -35,7 +35,7 @@ class ImageMapList extends Component {
     renderItem = () => {
         const { canvasRef, selectedItem } = this.props;
         const idCropping = canvasRef ? canvasRef?.handler?.interactionMode === 'crop' : false;
-        return canvasRef ? (
+        return canvasRef?.canvas ? (
             canvasRef.canvas.getObjects().filter((obj) => {
                 if (obj.id === 'workarea') {
                     return false;
@@ -75,7 +75,7 @@ class ImageMapList extends Component {
                     icon = 'bezier-curve';
                 } else {
                     icon = 'image';
-                    title = 'Default';
+                    title = obj.name || obj.type;
                 }
                 let className = 'rde-canvas-list-item';
                 if (selectedItem && selectedItem.id === obj.id) {

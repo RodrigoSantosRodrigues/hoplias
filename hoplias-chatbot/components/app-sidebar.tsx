@@ -1,10 +1,11 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import type { User } from 'next-auth';
 import { usePathname, useRouter } from 'next/navigation';
-import { useSelector } from 'react-redux';
-import { BookOpen, Dna, Home, List, PenLine, Settings, Shapes } from 'lucide-react';
+import { useDispatch, useSelector } from 'react-redux';
+import { useIntl } from 'react-intl';
+import { BookOpen, CircleUser, Dna, Home, List, PenLine, Settings } from 'lucide-react';
 
 import { PlusIcon, CropIcon } from '@/components/icons';
 import { SidebarHistory } from '@/components/sidebar-history';
@@ -25,23 +26,35 @@ import {
   SidebarMenuSubItem,
   useSidebar,
 } from '@/components/ui/sidebar';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import Link from 'next/link';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import iconOrangeBlue from '../public/images/icon-orange-blue.png';
 import iconOrangeBlue2 from '../public/images/orangle-blue2.png';
 import { clearSession } from '@/src/next/session';
+import { changeLocale } from '../src/redux/settings/actions';
+import { localeOptions } from '../src/constants/defaultValues';
 
 const analysisItems = [
-  { href: '/analysis/editor', label: 'Build Karyotype', labelPt: 'Montar cariótipo', icon: Shapes },
-  { href: '/analysis/list-kariotype', label: 'List of Karyotypes', labelPt: 'Lista de cariótipos', icon: List },
-  { href: '/analysis/data-editor', label: 'Build Ideogram', labelPt: 'Montar ideograma', icon: PenLine },
-  { href: '/analysis/list-ideogram', label: 'List of Ideograms', labelPt: 'Lista de ideogramas', icon: List },
+  { href: '/analysis/editor', label: 'menu.mount-kariotype', icon: CropIcon },
+  { href: '/analysis/list-kariotype', label: 'menu.list-kariotype', icon: List },
+  { href: '/analysis/data-editor', label: 'menu.build-ideogram', icon: PenLine },
+  { href: '/analysis/list-ideogram', label: 'menu.list-ideogram', icon: List },
 ];
 
 const productItems = [
-  { href: '/home', label: 'Home', icon: Home },
-  { href: '/knowledge', label: 'Knowledge', icon: BookOpen },
-  { href: '/settings', label: 'Settings', icon: Settings },
+  { href: '/home', label: 'menu.home-page', icon: Home },
+  { href: '/knowledge', label: 'menu.knowledge', icon: BookOpen },
+  { href: '/settings', label: 'menu.settings', icon: Settings },
 ];
 
 function analysisActive(pathname: string, href: string) {
@@ -51,17 +64,27 @@ function analysisActive(pathname: string, href: string) {
 export function AppSidebar({
   user,
   productSession = false,
+  isAdministrator = false,
 }: {
   user: User | undefined;
   productSession?: boolean;
+  isAdministrator?: boolean;
 }) {
   const router = useRouter();
   const pathname = usePathname();
+  const dispatch = useDispatch();
+  const intl = useIntl();
   const { setOpenMobile } = useSidebar();
   const { theme, resolvedTheme, setTheme } = useTheme();
   const darkMode = (resolvedTheme || theme) === 'dark';
   const locale = useSelector((state: { settings?: { locale?: string } }) => state.settings?.locale || 'en');
-  const portuguese = locale === 'pt';
+  const [confirmLogout, setConfirmLogout] = useState(false);
+  const text = (id: string, fallback: string) => intl.messages[id] || fallback;
+
+  function logout() {
+    clearSession();
+    router.replace('/user/login');
+  }
 
   return (
     <Sidebar className="group-data-[side=left]:border-r-0">
@@ -94,40 +117,29 @@ export function AppSidebar({
                   <PlusIcon />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent align="end">New Chat</TooltipContent>
+              <TooltipContent align="end">{text('chrome.new-chat', 'New Chat')}</TooltipContent>
             </Tooltip>
           </div>
         </SidebarMenu>
         <SidebarMenu className="mt-2">
-          <div className="flex flex-row justify-between">
-            <Link
-              href="https://toolkit.hoplias.com"
-              onClick={() => {
-                setOpenMobile(false);
-              }}
-              rel="noopener noreferrer"
-              target="_blank"
-              className="w-full flex items-center gap-2 px-3 py-2 rounded-md hover:bg-muted"
-            >
-              <CropIcon />
-              Hoplias Toolkit Alpha
-            </Link>
-          </div>
-          {productSession && (
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={pathname === '/home'}>
-                <Link href="/home" onClick={() => setOpenMobile(false)}>
-                  <Home size={16} />
-                  <span>Home</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          )}
+          {productSession && productItems.filter((item) => item.href === '/home').map((item) => {
+            const Icon = item.icon;
+            return (
+              <SidebarMenuItem key={item.href}>
+                <SidebarMenuButton asChild isActive={pathname === item.href}>
+                  <Link href={item.href} onClick={() => setOpenMobile(false)}>
+                    <Icon size={16} />
+                    <span>{text(item.label, 'Home')}</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            );
+          })}
           {productSession && (
             <SidebarMenuItem>
               <SidebarMenuButton isActive={pathname.startsWith('/analysis')}>
                 <Dna size={16} />
-                <span>{portuguese ? 'Análises' : 'Analysis'}</span>
+                <span>{text('menu.analysis', 'Analysis')}</span>
               </SidebarMenuButton>
               <SidebarMenuSub>
                 {analysisItems.map((item) => {
@@ -137,7 +149,7 @@ export function AppSidebar({
                       <SidebarMenuSubButton asChild isActive={analysisActive(pathname, item.href)}>
                         <Link href={item.href} onClick={() => setOpenMobile(false)}>
                           <Icon size={16} />
-                          <span>{portuguese ? item.labelPt : item.label}</span>
+                          <span>{text(item.label, item.label)}</span>
                         </Link>
                       </SidebarMenuSubButton>
                     </SidebarMenuSubItem>
@@ -146,14 +158,14 @@ export function AppSidebar({
               </SidebarMenuSub>
             </SidebarMenuItem>
           )}
-          {productSession && productItems.filter((item) => item.href !== '/home').map((item) => {
+          {productSession && productItems.filter((item) => item.href !== '/home' && (item.href !== '/settings' || isAdministrator)).map((item) => {
             const Icon = item.icon;
             return (
               <SidebarMenuItem key={item.href}>
                 <SidebarMenuButton asChild isActive={pathname === item.href || pathname.startsWith(`${item.href}/`)}>
                   <Link href={item.href} onClick={() => setOpenMobile(false)}>
                     <Icon size={16} />
-                    <span>{item.label}</span>
+                    <span>{text(item.label, item.href.slice(1))}</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -173,26 +185,56 @@ export function AppSidebar({
                 className="data-[state=open]:bg-sidebar-accent bg-background h-10"
                 onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
               >
-                {resolvedTheme === 'dark' ? 'Light mode' : 'Dark mode'}
+                {resolvedTheme === 'dark'
+                  ? text('chrome.light-mode', 'Light mode')
+                  : text('chrome.dark-mode', 'Dark mode')}
               </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <select
+                aria-label={text('chrome.language', 'Language')}
+                className="sidebar-locale box-border flex h-10 w-full items-center rounded-md border-0 bg-background px-2 text-sm text-sidebar-foreground outline-none ring-sidebar-ring focus-visible:ring-2"
+                value={locale}
+                onChange={(event) => dispatch(changeLocale(event.target.value))}
+              >
+                {localeOptions.map((item) => (
+                  <option key={item.id} value={item.id}>{item.name}</option>
+                ))}
+              </select>
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton
                 type="button"
                 className="data-[state=open]:bg-sidebar-accent bg-background h-10"
-                onClick={() => {
-                  clearSession();
-                  router.replace('/user/login');
-                }}
+                onClick={() => setConfirmLogout(true)}
               >
-                <span className="truncate">{user.name || user.email}</span>
-                <span className="ml-auto text-xs text-muted-foreground">Logout</span>
+                {text('chrome.logout', 'Logout')}
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild className="data-[state=open]:bg-sidebar-accent bg-background h-10">
+                <Link href="/account" onClick={() => setOpenMobile(false)}>
+                  <CircleUser size={16} />
+                  <span className="truncate">{user.name || user.email}</span>
+                </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
         ) : (
           user && <SidebarUserNav user={user} />
         )}
+        <AlertDialog open={confirmLogout} onOpenChange={setConfirmLogout}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{text('chrome.logout-title', 'Sign out?')}</AlertDialogTitle>
+              <AlertDialogDescription>{text('chrome.logout-detail', 'You will leave this session.')}</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>{text('chrome.cancel', 'Cancel')}</AlertDialogCancel>
+              <AlertDialogAction onClick={logout}>{text('chrome.logout-confirm', 'Sign out')}</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </SidebarFooter>
     </Sidebar>
   );

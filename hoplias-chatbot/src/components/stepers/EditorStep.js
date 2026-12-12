@@ -140,7 +140,7 @@ const StepComponent = ({
               </Step>
             </Steps>
             <EditorComponent />
-            <div style={{ marginTop: '2rem', justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}>
+            <div className="editor-continue">
               {!imageProcessReducer.activeThirdStep && (
                 <BottomNavigation
                   onClickNext={onClickNext}

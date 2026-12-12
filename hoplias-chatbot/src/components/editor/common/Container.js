@@ -1,7 +1,6 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { Layout, Spin } from 'antd';
-import { isDarkTheme } from '../../../helpers/Utils';
 
 class Container extends Component {
     static propTypes = {
@@ -22,7 +21,7 @@ class Container extends Component {
         const { title, leftSider, content, rightSider, className, loading } = this.props;
         return (
             <Spin spinning={loading}>
-                <Layout className="rde-content-layout" style={{ background: isDarkTheme() === true ? '#242322' : '#FFFFFF', paddingTop: '0.5rem' }}>
+                <Layout className="rde-content-layout" style={{ background: 'var(--editor-bg)', paddingTop: '0.5rem' }}>
                     {title}
                     <Layout
                         style={{
@@ -30,7 +29,7 @@ class Container extends Component {
                             overflowX: 'hidden',
                             minHeight: 'calc(100vh - 98px)',
                             height: 'calc(100vh - 98px)',
-                            background: isDarkTheme() === true ? '#242322' : '#FFFFFF'
+                            background: 'var(--editor-bg)'
                         }}
                         
                         className={className}

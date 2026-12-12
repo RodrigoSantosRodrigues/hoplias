@@ -40,7 +40,7 @@
 			"type": "shape",
 			"icon": {
                 "prefix": "fas",
-                "name": "stop"
+                "name": "vector-square"
             },
             "option": {
                 "type": "rect",

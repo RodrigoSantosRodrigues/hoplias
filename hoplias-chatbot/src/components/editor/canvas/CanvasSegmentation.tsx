@@ -8,7 +8,7 @@ import union from 'lodash/union';
 import { Handler } from './handlers';
 import { HandlerOptions } from './handlers/Handler';
 import { FabricCanvas } from './utils';
-import { isDarkTheme } from '../../../helpers/Utils';
+import { editorPalette } from '../../../helpers/Utils';
 
 const defaultCanvasOption = {
 	preserveObjectStacking: true,
@@ -16,7 +16,7 @@ const defaultCanvasOption = {
 	height: 300,
 	selection: false,
 	defaultCursor: 'grab',
-	backgroundColor: isDarkTheme() === true ? '#2d2c2b' : '#f3f3f3',
+	backgroundColor: editorPalette().bg,
 	hoverCursor: 'grab', // Cursor quando passa sobre objetos
     moveCursor: 'grabbing', // Cursor durante o movimento
 	interactionMode: 'grab'
@@ -60,7 +60,7 @@ class Canvas extends Component<CanvasProps> {
 		minZoom: 20,
 		maxZoom: 300,
 		propertiesToInclude: defaultPropertiesToInclude,
-		workareaOption: { backgroundColor: isDarkTheme() === true ? '#313131' : '#fff' },
+		workareaOption: { backgroundColor: editorPalette().bg },
 		gridOption: {
 			enabled: false,
 			grid: 10,
@@ -102,6 +102,7 @@ class Canvas extends Component<CanvasProps> {
 			width,
 			height,
 			selection: editable,
+			backgroundColor: editorPalette().bg,
         });
 
         this.canvas = new fabric.Canvas(`canvas_${this.props.id}`, mergedCanvasOption);
