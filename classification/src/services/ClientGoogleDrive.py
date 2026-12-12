@@ -20,8 +20,20 @@ class ClientGoogleDrive():
         
         if self.user_credentials:
             self._load_user_credentials()
+        elif self._credentials_ready():
+            try:
+                self._get_credentials()
+            except Exception:
+                logging.exception("Google Drive credentials are unavailable")
+                self.service = None
         else:
-            self._get_credentials()
+            self.service = None
+
+    def _credentials_ready(self):
+        key = os.getenv("GCP_PRIVATE_KEY") or ""
+        email = (os.getenv("GCP_CLIENT_EMAIL") or "").strip()
+        project = (os.getenv("GCP_PROJECT_ID") or "").strip()
+        return bool(project and email and "BEGIN" in key and "PRIVATE KEY" in key)
 
     def _get_credentials(self):
         """Carrega credenciais diretamente de env vars"""

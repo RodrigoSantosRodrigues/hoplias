@@ -10,11 +10,17 @@ load_dotenv()
 
 class ClientS3:
     def __init__(self):
+        self.__s3_client = None
+        access_key = (os.getenv("AWS_ACCESS_KEY_ID") or "").strip()
+        secret_key = (os.getenv("AWS_SECRET_ACCESS_KEY") or "").strip()
+        region = (os.getenv("AWS_REGION") or "").strip()
+        if not access_key or not secret_key or not region:
+            return
         self.__s3_client = boto3.client(
             's3',
-            aws_access_key_id=os.getenv("AWS_ACCESS_KEY_ID"),
-            aws_secret_access_key=os.getenv("AWS_SECRET_ACCESS_KEY"),
-            region_name=os.getenv("AWS_REGION")
+            aws_access_key_id=access_key,
+            aws_secret_access_key=secret_key,
+            region_name=region
         )
 
     def upload_image(self, image_data, bucket, file_name):

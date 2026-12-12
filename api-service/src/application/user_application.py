@@ -32,6 +32,7 @@ from ..helpers.utils import (
   generate_code,
   to_boolean,
   is_blocked_login_email,
+  is_administrator_email,
 )
 from ..helpers.mappers import FileManagerMappers
 
@@ -86,7 +87,7 @@ async def create_token(
   return {
     'error': False,
     'token': token,
-    'data': {**user, "id": str(user.get('_id'))},
+    'data': {**user, "id": str(user.get('_id')), "is_administrator": is_administrator_email(user.get('email'))},
     'expires_in': token_expires_in
   }
 
@@ -132,7 +133,7 @@ async def create_token_desktop(
   return {
     'error': False,
     'token': token,
-    'data': {**user, "id": str(user.get('_id'))},
+    'data': {**user, "id": str(user.get('_id')), "is_administrator": is_administrator_email(user.get('email'))},
     'expires_in': token_expires_in
   }
 
@@ -266,7 +267,7 @@ async def create_user_google(
   return {
     'error': False,
     'token': token,
-    'data': {**user_data, "id": str(user_data.get('_id'))},
+    'data': {**user_data, "id": str(user_data.get('_id')), "is_administrator": is_administrator_email(user_data.get('email'))},
     'expires_in': token_expires_in
   }
 
@@ -305,7 +306,7 @@ async def create_token_chatbot(
   return {
     'error': False,
     'token': token,
-    'data': {**user, "id": str(user.get('_id'))},
+    'data': {**user, "id": str(user.get('_id')), "is_administrator": is_administrator_email(user.get('email'))},
     'expires_in': token_expires_in
   }
 
@@ -324,7 +325,7 @@ async def get_user(
     }
 
   user['password']= None
-  return {**user, "id": str(user.get('_id'))}
+  return {**user, "id": str(user.get('_id')), "is_administrator": is_administrator_email(user.get('email'))}
 
 
 async def update_user(

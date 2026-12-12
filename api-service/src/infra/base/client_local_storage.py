@@ -2,6 +2,7 @@ import logging
 import base64
 import asyncio
 import os
+import shutil
 from pathlib import Path
 
 from .base_redis_cache import BaseRedisCache, with_cache
@@ -25,7 +26,7 @@ class ClientLocalStorage:
         try:
             file_path = self._root_dir / path
             file_path.parent.mkdir(parents=True, exist_ok=True)
-            logging.error(f"Uploading image to {file_path}")
+            logging.info(f"Uploading image to {file_path}")
             with open(file_path, 'wb') as f:
                 f.write(image_data)
 
@@ -66,10 +67,7 @@ class ClientLocalStorage:
         try:
             folder_path = self._root_dir / Bucket.BUCKET / parent_folder_name / folder_name
             if folder_path.exists():
-                for f in folder_path.rglob("*"):
-                    if f.is_file():
-                        f.unlink()
-                folder_path.rmdir()
+                shutil.rmtree(folder_path)
             return True
         except Exception as e:
             logging.error(f"Error removing folder {folder_path}: {e}", exc_info=True)
@@ -103,14 +101,14 @@ class ClientLocalStorage:
 
     @with_cache(lambda self, file_id: file_id)
     async def load_image(self, file_id: str):
-        logging.error(f"Loading image from local storage: {file_id}")
+        logging.info(f"Loading image from local storage: {file_id}")
         try:
             file_path = self._root_dir / file_id
             with open(file_path, 'rb') as f:
                 image_data = f.read()
 
             binary = base64.b64encode(image_data).decode('utf-8')
-            return f"data:'image/png';base64,{binary}"
+            return f"data:image/png;base64,{binary}"
 
         except Exception as e:
             logging.error(f"Error loading image: {file_id} - {e}", exc_info=True)

@@ -106,7 +106,7 @@ class ClientLocalStorage:
                 image_data = f.read()
 
             binary = base64.b64encode(image_data).decode('utf-8')
-            return f"data:'image/png';base64,{binary}"
+            return f"data:image/png;base64,{binary}"
 
         except Exception as e:
             logging.error(f"Error loading image: {file_id} - {e}", exc_info=True)

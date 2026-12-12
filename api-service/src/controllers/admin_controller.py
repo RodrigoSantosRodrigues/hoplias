@@ -9,7 +9,7 @@ from motor.motor_asyncio import AsyncIOMotorDatabase
 from pydantic import BaseModel
 
 from ..helpers.authentication import Auth
-from ..helpers.utils import get_db
+from ..helpers.utils import get_db, is_administrator_email
 
 router = APIRouter()
 
@@ -51,10 +51,7 @@ def _configured(*names: str) -> bool:
 
 async def _require_user(request: Request, db: AsyncIOMotorDatabase, user_id: str):
     user = await db["users"].find_one({"_id": user_id})
-    if not user or user.get("active") is False:
-        raise HTTPException(status_code=403, detail="Administrator session required")
-    allow = [item.strip().lower() for item in os.getenv("ADMIN_EMAILS", "").split(",") if item.strip()]
-    if allow and str(user.get("email", "")).lower() not in allow:
+    if not user or user.get("active") is False or not is_administrator_email(user.get("email")):
         raise HTTPException(status_code=403, detail="Administrator session required")
     return user
 
@@ -84,7 +81,10 @@ async def status(
         services["mongo"] = {"reachable": True}
     except Exception:
         services["mongo"] = {"reachable": False}
+    nameko = ("segmentation", "classification", "ideogram")
     for name, (host, port) in SERVICE_TARGETS.items():
+        if name in nameko:
+            continue
         services[name] = {"reachable": await _tcp(host, port)}
 
     mail_host = os.getenv("MAIL_SERVER")
@@ -126,6 +126,18 @@ async def status(
 
     queues = []
     async with httpx.AsyncClient(timeout=2, auth=_rabbit_auth()) as client:
+        alive = set()
+        try:
+            consumers = await client.get(f"{_rabbit_base()}/api/consumers")
+            if consumers.status_code == 200:
+                alive = {
+                    (item.get("queue") or {}).get("name")
+                    for item in consumers.json()
+                }
+        except Exception:
+            alive = set()
+        for name in ("segmentation", "classification", "ideogram"):
+            services[name] = {"reachable": f"rpc-{name}" in alive}
         for name in QUEUES:
             try:
                 response = await client.get(f"{_rabbit_base()}/api/queues/%2F/{name}")
