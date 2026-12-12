@@ -1608,18 +1608,19 @@ class Handler implements HandlerOptions {
         if (!this.workarea) {
             this.workareaHandler.init();
         }
+        let importedWorkarea = null;
         if (!workareaExist.length) {
             this.canvas.centerObject(this.workarea);
             this.workarea.setCoords();
             prevLeft = this.workarea.left;
             prevTop = this.workarea.top;
         } else {
-            const workarea = workareaExist[0];
-            prevLeft = workarea.left;
-            prevTop = workarea.top;
-            this.workarea.set(workarea);
+            importedWorkarea = workareaExist[0];
+            prevLeft = importedWorkarea.left;
+            prevTop = importedWorkarea.top;
+            this.workarea.set(importedWorkarea);
             this.canvas.centerObject(this.workarea);
-            this.workareaHandler.setImage(workarea.src, true);
+            this.workareaHandler.setImage(importedWorkarea.src, true);
             this.workarea.setCoords();
         }
         setTimeout(() => {
@@ -1654,7 +1655,7 @@ class Handler implements HandlerOptions {
                 callback(this.canvas);
             }
         }, 300);
-        if (workarea.src) {
+        if (importedWorkarea && importedWorkarea.src) {
             this.canvas.setZoom(1);
         }
     }

@@ -15,27 +15,19 @@ export class Arrow extends fabric.Line {
 
     _render(ctx: CanvasRenderingContext2D) {
         super._render(ctx);
-        
-        ctx.save();
-        const xDiff = this.x2! - this.x1!;
-        const yDiff = this.y2! - this.y1!;
+        const points = this.calcLinePoints();
+        const xDiff = points.x2 - points.x1;
+        const yDiff = points.y2 - points.y1;
         const angle = Math.atan2(yDiff, xDiff);
-        
-        // Calculate midpoint
-        const midX = (this.x1! + this.x2!) / 2;
-        const midY = (this.y1! + this.y2!) / 2;
-        
-        ctx.translate(midX, midY);
+        ctx.save();
+        ctx.translate(points.x2, points.y2);
         ctx.rotate(angle);
-        
-        // Draw arrowhead
         ctx.beginPath();
-        ctx.moveTo(5, 0);
-        ctx.lineTo(-5, 5);
-        ctx.lineTo(-5, -5);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-10, 4);
+        ctx.lineTo(-10, -4);
         ctx.closePath();
-        // @ts-ignore
-        ctx.fillStyle = this.stroke || 'black';
+        ctx.fillStyle = (this.stroke as string) || 'black';
         ctx.fill();
         ctx.restore();
     }

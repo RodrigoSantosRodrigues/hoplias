@@ -1540,7 +1540,8 @@ html.dark .page:has(.rde-main) .wizard .nav-item:not(.step-doing):not(.step-done
 .page:has(.editor-prototype) .proto-step-copy {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  text-align: center;
   line-height: 1.15;
 }
 
@@ -1552,8 +1553,9 @@ html.dark .page:has(.rde-main) .wizard .nav-item:not(.step-doing):not(.step-done
 .page:has(.editor-prototype) .proto-step-copy small,
 .page:has(.editor-prototype) .wizard .nav-link small {
   display: block !important;
+  width: 100%;
   font-size: 11px !important;
-  text-align: left !important;
+  text-align: center !important;
 }
 
 .page:has(.editor-prototype) .wizard .step-doing .proto-step-index {
@@ -1704,6 +1706,13 @@ html.dark .page:has(.editor-prototype) .wizard .step-doing .proto-step-copy > sp
 .page:has(.editor-prototype) .rde-editor-configurations .ant-collapse-header {
   color: var(--editor-text) !important;
   font-weight: 600;
+  padding: 12px 16px 12px 52px !important;
+}
+
+.page:has(.editor-prototype) .rde-editor-configurations .ant-collapse-expand-icon,
+.page:has(.editor-prototype) .rde-editor-configurations .ant-collapse-arrow {
+  left: 14px !important;
+  margin-right: 10px;
 }
 
 .page:has(.editor-prototype) .editor-recent {
@@ -1879,16 +1888,17 @@ main:has(.editor-prototype) > .page {
 .page:has(.editor-prototype) .editor-status-pill {
   position: absolute;
   top: 0;
-  right: 196px;
+  right: 190px;
   bottom: 0;
-  left: auto;
+  left: 46%;
   z-index: 1;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: center;
   width: auto;
-  max-width: 240px;
+  max-width: none;
   pointer-events: none;
+  text-align: center;
   transform: none;
 }
 
@@ -2030,7 +2040,7 @@ main:has(.editor-prototype) > .page {
 }
 
 .page:has(.editor-prototype) .rde-editor-header-toolbar {
-  z-index: 20;
+  z-index: 1000;
   overflow: visible;
 }
 
@@ -2054,6 +2064,14 @@ main:has(.editor-prototype) > .page {
   border: 0 !important;
   border-bottom: 0 !important;
   box-shadow: none !important;
+  background: transparent !important;
+}
+
+.page:has(.editor-prototype) .rde-editor-items .rde-editor-items-item::after,
+.page:has(.editor-prototype) .rde-editor-items .rde-editor-items-item:not(:last-child)::after {
+  content: none !important;
+  display: none !important;
+  height: 0 !important;
   background: transparent !important;
 }
 
@@ -2095,9 +2113,10 @@ main:has(.editor-prototype) > .page {
   display: none;
   position: absolute;
   top: calc(100% + 8px);
-  left: 0;
-  z-index: 40;
-  width: 280px;
+  left: 176px;
+  z-index: 80;
+  width: 320px;
+  height: auto !important;
   max-height: min(60vh, 520px);
   overflow: auto;
   background: var(--editor-panel);
@@ -2116,6 +2135,15 @@ main:has(.editor-prototype) > .page {
 .page:has(.editor-prototype) .rde-canvas-list-item,
 .page:has(.editor-prototype) .rde-canvas-list-item-text {
   color: var(--editor-text);
+}
+
+.page:has(.editor-prototype) .rde-canvas-list-item-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
 }
 
 .page:has(.editor-prototype) .rde-editor-configurations .editor-config-body {
