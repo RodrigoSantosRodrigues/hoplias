@@ -130,7 +130,7 @@ class ImageMapConfigurations extends Component {
                         <MapProperties onChange={onChange} canvasRef={canvasRef} onChangeMessage={this.props.onChangeMessage} showLoading={this.props.showLoading}   />
                     </Tabs.TabPane>
                     <Tabs.TabPane tab={<Icon name="cogs" />} key="node" style={{ borderLeft: `1px solid ${editorPalette().border}`, backgroundColor: editorPalette().surface, color: editorPalette().text }}>
-                        <NodeProperties onChange={onChange} selectedItem={selectedItem} canvasRef={canvasRef} />
+                        <NodeProperties onChange={onChange} selectedItem={selectedItem} canvasRef={canvasRef} onSelectAllImages={this.props.onSelectAllImages} />
                     </Tabs.TabPane>
                     {/* <Tabs.TabPane tab={<Icon name="vine" prefix="fab" />} key="animations">
                         <Animations animations={animations} onChangeAnimations={onChangeAnimations} />

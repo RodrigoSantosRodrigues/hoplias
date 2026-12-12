@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
-import { Form, Collapse, Empty } from 'antd';
+import { Form, Collapse, Empty, Button } from 'antd';
+import i18n from 'i18next';
 import createFieldForm from '../../common/createFieldForm';
 import PropertyDefinition from './PropertyDefinition';
 import Scrollbar from '../../common/Scrollbar';
@@ -14,7 +15,8 @@ class NodeProperties extends Component {
         canvasRef: PropTypes.any,
         selectedItem: PropTypes.object,
         form: PropTypes.object,
-        onChange: PropTypes.func
+        onChange: PropTypes.func,
+        onSelectAllImages: PropTypes.func,
     }
 
     componentDidUpdate(prevProps) {
@@ -26,7 +28,7 @@ class NodeProperties extends Component {
     }
 
     render() {
-        const { canvasRef, selectedItem } = this.props;
+        const { canvasRef, selectedItem, onSelectAllImages } = this.props;
         if (!this.fieldForm) {
             this.fieldForm = createFieldForm((changedValues, allValues) => {
                 const { onChange, selectedItem } = this.props;
@@ -51,17 +53,21 @@ class NodeProperties extends Component {
                     <Collapse bordered={false} style={{ backgroundColor: editorPalette().surface, color: editorPalette().text }}>
                         {selectedItem && PropertyDefinition[selectedItem.type] ? (
                             Object.keys(PropertyDefinition[selectedItem.type]).map((key) => (
-                                <Panel key={key} header={PropertyDefinition[selectedItem.type][key].title} showArrow={showArrow}>
+                                <Panel key={key} header={i18n.t(`editor.panel.${key}`)} showArrow={showArrow}>
                                     {PropertyDefinition[selectedItem.type][key].component.render(canvasRef, form, selectedItem)}
                                 </Panel>
                             ))
                         ) : (
                             <FlexBox
+                                flexDirection="column"
                                 justifyContent="center"
                                 alignItems="center"
-                                style={{ width: '100%', height: '100%', color: editorPalette().muted, fontSize: 16, padding: 16 }}
+                                style={{ width: '100%', minHeight: 220, color: 'var(--editor-text)', fontSize: 16, padding: 16, gap: 16 }}
                             >
-                                <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No Data" />
+                                <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={i18n.t('editor.no-data')} />
+                                <Button type="default" onClick={onSelectAllImages}>
+                                    {i18n.t('editor.image-filters')}
+                                </Button>
                             </FlexBox>
                         )}
                     </Collapse>

@@ -1,6 +1,7 @@
 import React, { Component, useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Form, Collapse } from 'antd';
+import i18n from 'i18next';
 import { useIntl } from 'react-intl';
 import { useNavigate } from 'react-router-dom';
 import createFieldForm from '../../common/createFieldForm';
@@ -101,7 +102,7 @@ class MapProperties extends Component {
                         }}
                     >
                         {PropertyDefinition?.map && Object.keys(PropertyDefinition.map).map((key) => (
-                            <Panel key={key} header={PropertyDefinition.map[key].title} showArrow={showArrow}>
+                            <Panel key={key} header={key === 'image' ? i18n.t('editor.panel.upload') : i18n.t(`editor.panel.${key}`)} showArrow={showArrow}>
                                 {PropertyDefinition.map[key].component.render(
                                     canvasRef, 
                                     form, 

@@ -64,7 +64,7 @@ class UrlModal extends Component {
         const { url, visible } = this.state;
         const label = (
             <React.Fragment>
-                <span style={{ marginRight: 8 }}>{this.props.intl.formatMessage({ id: 'kariotype.name-file-label' })}</span>
+                <span className="editor-file-label" style={{ marginRight: 8 }}>{this.props.intl.formatMessage({ id: 'kariotype.name-file-label' })}</span>
                 {/* <Button onClick={onClick} shape="circle" className="rde-action-btn">
                     <Icon name="edit" />
                 </Button> */}
@@ -81,7 +81,7 @@ class UrlModal extends Component {
                             }],
                             initialValue: url || '',
                         })(
-                            <span style={{ wordBreak: 'break-all' }}>
+                            <span className="editor-file-name" style={{ wordBreak: 'break-all' }}>
                                 {this.props.imageMetafase ? this.props.imageMetafase.name : ''}
                             </span>,
                         )

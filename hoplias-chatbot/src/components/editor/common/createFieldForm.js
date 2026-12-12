@@ -1,5 +1,24 @@
 import React from 'react';
 
+function nestValues(flat) {
+    const nested = {};
+    Object.keys(flat).forEach((name) => {
+        const parts = name.split('.');
+        let cursor = nested;
+        parts.forEach((part, index) => {
+            if (index === parts.length - 1) {
+                cursor[part] = flat[name];
+                return;
+            }
+            if (!cursor[part] || typeof cursor[part] !== 'object') {
+                cursor[part] = {};
+            }
+            cursor = cursor[part];
+        });
+    });
+    return nested;
+}
+
 export default function createFieldForm(onValuesChange) {
     const store = {};
     const listeners = new Set();
@@ -16,8 +35,9 @@ export default function createFieldForm(onValuesChange) {
             const current = Object.prototype.hasOwnProperty.call(store, name)
                 ? store[name]
                 : options.initialValue;
+            const valueProp = options.valuePropName || 'value';
             return React.cloneElement(child, {
-                value: child.props.value !== undefined ? child.props.value : current,
+                [valueProp]: current,
                 onChange: (...args) => {
                     const eventValue = args[0];
                     const next = eventValue && eventValue.target
@@ -28,7 +48,7 @@ export default function createFieldForm(onValuesChange) {
                         child.props.onChange(...args);
                     }
                     if (typeof onValuesChange === 'function') {
-                        onValuesChange({ [name]: next }, { ...store });
+                        onValuesChange(nestValues({ [name]: next }), nestValues(store));
                     }
                     notify();
                 },

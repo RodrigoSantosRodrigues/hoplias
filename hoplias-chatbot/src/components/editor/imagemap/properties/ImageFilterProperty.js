@@ -5,7 +5,7 @@ import i18n from 'i18next';
 export default {
     render(canvasRef, form, data) {
         const { getFieldDecorator } = form;
-        const { filters } = data;
+        const filters = data.filters || [];
         return (
             <Row>
                 <Row>

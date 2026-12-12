@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { Collapse, notification, Input, message } from 'antd';
 import { v4 as uuid } from 'uuid';
 import classnames from 'classnames';
-//import i18n from 'i18next';
+import i18n from 'i18next';
 
 import { FlexBox } from '../flex';
 import Icon from '../icon/Icon';
@@ -11,6 +11,12 @@ import Scrollbar from '../common/Scrollbar';
 // import CommonButton from '../common/CommonButton';
 // import { SVGModal } from '../common';
 import { isDarkTheme } from '../../../helpers/Utils';
+
+function toolLabel(name) {
+    const id = `editor.tool.${String(name || '').toLowerCase()}`;
+    const translated = i18n.t(id);
+    return translated === id ? name : translated;
+}
 
 notification.config({
     top: 80,
@@ -149,13 +155,13 @@ class ImageMapItems extends Component {
             if (canvasRef.handler.workarea.layout === 'responsive') {
                 if (!canvasRef.handler.workarea.isElement) {
                     notification.warn({
-                        message: 'Please your select background image',
+                        message: i18n.t('editor.need-background'),
                     });
                     return;
                 }
             }
             if (canvasRef.handler.interactionMode === 'polygon') {
-                message.info('Already drawing');
+                message.info(i18n.t('editor.already-drawing'));
                 return;
             }
             const id = uuid();
@@ -176,13 +182,13 @@ class ImageMapItems extends Component {
             if (canvasRef.handler.workarea.layout === 'responsive') {
                 if (!canvasRef.handler.workarea.isElement) {
                     notification.warn({
-                        message: 'Please your select background image',
+                        message: i18n.t('editor.need-background'),
                     });
                     return;
                 }
             }
             if (canvasRef.handler.interactionMode === 'polygon') {
-                message.info('Already drawing');
+                message.info(i18n.t('editor.already-drawing'));
                 return;
             }
             if (item.option.type === 'line') {
@@ -321,7 +327,7 @@ class ImageMapItems extends Component {
                 {
                     this.state.collapse ? null : (
                         <div className="rde-editor-items-item-text">
-                            {item.name}
+                            {toolLabel(item.name)}
                         </div>
                     )
                 }
@@ -342,7 +348,7 @@ class ImageMapItems extends Component {
                 {
                     this.state.collapse ? null : (
                         <div className="rde-editor-items-item-text">
-                            {item.name}
+                            {toolLabel(item.name)}
                         </div>
                     )
                 }

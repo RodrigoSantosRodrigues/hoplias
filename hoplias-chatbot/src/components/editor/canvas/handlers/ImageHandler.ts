@@ -133,8 +133,9 @@ class ImageHandler {
         } else if (type === 'sepia') {
             // @ts-ignore
             return new fabric.Image.filters.Sepia();
-        // } else if (type === 'brownie') {
-        //     return new fabric.Image.filters.Brownie();
+        } else if (type === 'brownie') {
+            // @ts-ignore
+            return new fabric.Image.filters.Brownie();
         } else if (type === 'brightness') {
             // @ts-ignore
             return new fabric.Image.filters.Brightness({ brightness: other.brightness });
@@ -147,13 +148,15 @@ class ImageHandler {
         } else if (type === 'noise') {
             // @ts-ignore
             return new fabric.Image.filters.Noise({ noise: other.noise });
-        // } else if (type === 'vintage') {
-        //     return new fabric.Image.filters.Vintage();
+        } else if (type === 'vintage') {
+            // @ts-ignore
+            return new fabric.Image.filters.Vintage();
         } else if (type === 'pixelate') {
             // @ts-ignore
             return new fabric.Image.filters.Pixelate(other);
-        // } else if (type === 'blur') {
-        //     return new fabric.Image.filters.Blur(other);
+        } else if (type === 'blur') {
+            // @ts-ignore
+            return new fabric.Image.filters.Blur({ blur: other.blur ?? other.value });
         } else if (type === 'sharpen') {
             // @ts-ignore
             return new fabric.Image.filters.Convolute({
@@ -164,24 +167,30 @@ class ImageHandler {
             return new fabric.Image.filters.Convolute({
                 matrix: EMBOSS_MATRIX,
             });
-        // } else if (type === 'technicolor') {
-        //     return new fabric.Image.filters.Technicolor();
-        // } else if (type === 'polaroid') {
-        //     return new fabric.Image.filters.Polaroid();
+        } else if (type === 'technicolor') {
+            // @ts-ignore
+            return new fabric.Image.filters.Technicolor();
+        } else if (type === 'polaroid') {
+            // @ts-ignore
+            return new fabric.Image.filters.Polaroid();
         } else if (type === 'blend-color') {
             // @ts-ignore
             return new fabric.Image.filters.BlendColor(other);
-        // } else if (type === 'gamma') {
-        //     return new fabric.Image.filters.Gamma(other);
-        // } else if (type === 'kodachrome') {
-        //     return new fabric.Image.filters.Kodachrome();
-        // } else if (type === 'blackwhite') {
-        //     return new fabric.Image.filters.BlackWhite();
+        } else if (type === 'gamma') {
+            // @ts-ignore
+            return new fabric.Image.filters.Gamma({ gamma: other.gamma });
+        } else if (type === 'kodachrome') {
+            // @ts-ignore
+            return new fabric.Image.filters.Kodachrome();
+        } else if (type === 'blackwhite') {
+            // @ts-ignore
+            return new fabric.Image.filters.BlackWhite();
         } else if (type === 'blend-image') {
             // @ts-ignore
             return new fabric.Image.filters.BlendImage(other);
-        // } else if (type === 'hue') {
-        //     return new fabric.Image.filters.HueRotation(other);
+        } else if (type === 'hue') {
+            // @ts-ignore
+            return new fabric.Image.filters.HueRotation({ rotation: other.rotation });
         } else if (type === 'resize') {
             // @ts-ignore
             return new fabric.Image.filters.Resize(other);
@@ -237,21 +246,33 @@ class ImageHandler {
      * @param {fabric.Image} [imageObj]
      */
     public applyFilterByType = (type: string, apply = true, value?: any, imageObj?: fabric.Image): void => {
-        const obj = imageObj || this.handler.canvas.getActiveObject() as any;
+        const obj = (imageObj || this.handler.canvas.getActiveObject()) as any;
         const findIndex = FILTER_TYPES.findIndex(ft => ft === type);
-        if (obj.filters && findIndex > -1) {
+        if (!obj || obj.type !== 'image' || findIndex < 0) {
+            return;
+        }
+        if (!Array.isArray(obj.filters)) {
+            obj.filters = [];
+        }
+        try {
             if (apply) {
-                obj.filters[findIndex] = this.createFilter({
+                const filter = this.createFilter({
                     type,
                     ...value,
                 });
-                obj.applyFilters();
+                if (!filter) {
+                    return;
+                }
+                obj.filters[findIndex] = filter;
             } else {
                 obj.filters[findIndex] = false;
-                obj.applyFilters();
             }
-            this.handler.canvas.requestRenderAll();
+            obj.applyFilters();
+        } catch (error) {
+            console.error(error);
         }
+        obj.dirty = true;
+        this.handler.canvas.requestRenderAll();
     }
 
     /**

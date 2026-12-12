@@ -159,6 +159,12 @@ export default {
             component: UserProperty,
         },
     },
+    'image-filters': {
+        filter: {
+            title: 'Filter',
+            component: ImageFilterProperty,
+        },
+    },
     // triangle: {
     //     general: {
     //         title: 'General',

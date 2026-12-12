@@ -1,4 +1,5 @@
 import React, { Component } from 'react';
+import { fabric } from 'fabric';
 import { Badge, Button, Popconfirm, Menu } from 'antd';
 import debounce from 'lodash/debounce';
 import i18n from 'i18next';
@@ -165,6 +166,85 @@ class ImageMapEditor extends Component {
         this.shortcutHandlers.esc();
     }
 
+    filterImages = (selectedItem) => {
+        if (selectedItem && Array.isArray(selectedItem.__images)) {
+            return selectedItem.__images;
+        }
+        if (selectedItem && selectedItem.type === 'image' && selectedItem.id !== 'workarea') {
+            return [selectedItem];
+        }
+        const active = this.canvasRef.canvas && this.canvasRef.canvas.getActiveObject();
+        if (!active) {
+            return [];
+        }
+        if (active.type === 'image' && active.id !== 'workarea') {
+            return [active];
+        }
+        if (active.type === 'activeSelection' && typeof active.getObjects === 'function') {
+            return active.getObjects().filter((item) => item.type === 'image' && item.id !== 'workarea');
+        }
+        return [];
+    }
+
+    filterPayload = (filterKey, filterValue) => {
+        if (!filterValue || typeof filterValue !== 'object') {
+            return {};
+        }
+        if (filterKey === 'gamma') {
+            return { gamma: [filterValue.r ?? 1, filterValue.g ?? 1, filterValue.b ?? 1] };
+        }
+        if (filterKey === 'brightness') return { brightness: filterValue.brightness ?? 0 };
+        if (filterKey === 'contrast') return { contrast: filterValue.contrast ?? 0 };
+        if (filterKey === 'saturation') return { saturation: filterValue.saturation ?? 0 };
+        if (filterKey === 'hue') return { rotation: filterValue.rotation ?? 0 };
+        if (filterKey === 'noise') return { noise: filterValue.noise ?? 100 };
+        if (filterKey === 'pixelate') return { blocksize: filterValue.blocksize ?? 4 };
+        if (filterKey === 'blur') return { blur: filterValue.value ?? filterValue.blur ?? 0.5 };
+        return {};
+    }
+
+    applyProperty = (target, changedKey, changedValue) => {
+        const object = target && typeof target.set === 'function'
+            ? target
+            : (this.canvasRef.canvas && this.canvasRef.canvas.getActiveObject());
+        if (!object || typeof object.set !== 'function') {
+            return;
+        }
+        if (object.group) {
+            object.set(changedKey, changedValue);
+            object.dirty = true;
+            object.group.dirty = true;
+            this.canvasRef.canvas.requestRenderAll();
+            return;
+        }
+        this.canvasRef.handler.setByObject(object, changedKey, changedValue);
+    }
+
+    onSelectAllImages = () => {
+        const canvas = this.canvasRef.canvas;
+        if (!canvas) {
+            return;
+        }
+        const images = canvas.getObjects().filter((item) => item.type === 'image' && item.id !== 'workarea');
+        if (!images.length) {
+            return;
+        }
+        const selection = new fabric.ActiveSelection(images, { canvas });
+        this.selectingAllImages = true;
+        canvas.setActiveObject(selection);
+        canvas.requestRenderAll();
+        this.setState({
+            selectedItem: {
+                id: 'image-filters',
+                type: 'image-filters',
+                filters: images[0].filters || [],
+                __images: images,
+            },
+        }, () => {
+            this.selectingAllImages = false;
+        });
+    }
+
     canvasHandlers = {
         onAdd: (target) => {
             const { editing } = this.state;
@@ -179,6 +259,9 @@ class ImageMapEditor extends Component {
             this.canvasRef.handler.select(target);
         },
         onSelect: (target) => {
+            if (this.selectingAllImages) {
+                return;
+            }
             const { selectedItem } = this.state;
             if (target
             && target.id
@@ -261,17 +344,17 @@ class ImageMapEditor extends Component {
             }
             if (changedKey === 'link') {
                 const link = Object.assign({}, defaultOption.link, allValues.link);
-                this.canvasRef.handler.set(changedKey, link);
+                this.applyProperty(selectedItem, changedKey, link);
                 return;
             }
             if (changedKey === 'tooltip') {
                 const tooltip = Object.assign({}, defaultOption.tooltip, allValues.tooltip);
-                this.canvasRef.handler.set(changedKey, tooltip);
+                this.applyProperty(selectedItem, changedKey, tooltip);
                 return;
             }
             if (changedKey === 'animation') {
                 const animation = Object.assign({}, defaultOption.animation, allValues.animation);
-                this.canvasRef.handler.set(changedKey, animation);
+                this.applyProperty(selectedItem, changedKey, animation);
                 return;
             }
             if (changedKey === 'icon') {
@@ -289,76 +372,54 @@ class ImageMapEditor extends Component {
                 return;
             }
             if (changedKey === 'shadow') {
-                if (allValues.shadow.enabled) {
-                    if ('blur' in allValues.shadow) {
-                        this.canvasRef.handler.setShadow(allValues.shadow);
-                    } else {
-                        this.canvasRef.handler.setShadow({
+                const target = selectedItem && typeof selectedItem.setShadow === 'function'
+                    ? selectedItem
+                    : this.canvasRef.canvas.getActiveObject();
+                if (target) {
+                    const option = allValues.shadow && allValues.shadow.enabled
+                        ? ('blur' in allValues.shadow ? allValues.shadow : {
                             enabled: true,
                             blur: 15,
                             offsetX: 10,
                             offsetY: 10,
-                        });
+                        })
+                        : null;
+                    target.setShadow(option);
+                    if (target.group) {
+                        target.group.dirty = true;
                     }
-                } else {
-                    this.canvasRef.handler.setShadow(null);
+                    this.canvasRef.canvas.requestRenderAll();
                 }
                 return;
             }
             if (changedKey === 'fontWeight') {
-                this.canvasRef.handler.set(changedKey, changedValue ? 'bold' : 'normal');
+                this.applyProperty(selectedItem, changedKey, changedValue ? 'bold' : 'normal');
                 return;
             }
             if (changedKey === 'fontStyle') {
-                this.canvasRef.handler.set(changedKey, changedValue ? 'italic' : 'normal');
+                this.applyProperty(selectedItem, changedKey, changedValue ? 'italic' : 'normal');
                 return;
             }
             if (changedKey === 'textAlign') {
-                this.canvasRef.handler.set(changedKey, Object.keys(changedValue)[0]);
+                this.applyProperty(selectedItem, changedKey, Object.keys(changedValue)[0]);
                 return;
             }
             if (changedKey === 'trigger') {
                 const trigger = Object.assign({}, defaultOption.trigger, allValues.trigger);
-                this.canvasRef.handler.set(changedKey, trigger);
+                this.applyProperty(selectedItem, changedKey, trigger);
                 return;
             }
             if (changedKey === 'filters') {
                 const filterKey = Object.keys(changedValue)[0];
-                const filterValue = allValues.filters[filterKey];
-                if (filterKey === 'gamma') {
-                    const rgb = [filterValue.r, filterValue.g, filterValue.b];
-                    this.canvasRef.handler.imageHandler.applyFilterByType(filterKey, changedValue[filterKey].enabled, { gamma: rgb });
-                    return;
-                }
-                if (filterKey === 'brightness') {
-                    this.canvasRef.handler.imageHandler.applyFilterByType(filterKey, changedValue[filterKey].enabled, { brightness: filterValue.brightness });
-                    return;
-                }
-                if (filterKey === 'contrast') {
-                    this.canvasRef.handler.imageHandler.applyFilterByType(filterKey, changedValue[filterKey].enabled, { contrast: filterValue.contrast });
-                    return;
-                }
-                if (filterKey === 'saturation') {
-                    this.canvasRef.handler.imageHandler.applyFilterByType(filterKey, changedValue[filterKey].enabled, { saturation: filterValue.saturation });
-                    return;
-                }
-                if (filterKey === 'hue') {
-                    this.canvasRef.handler.imageHandler.applyFilterByType(filterKey, changedValue[filterKey].enabled, { rotation: filterValue.rotation });
-                    return;
-                }
-                if (filterKey === 'noise') {
-                    this.canvasRef.handler.imageHandler.applyFilterByType(filterKey, changedValue[filterKey].enabled, { noise: filterValue.noise });
-                    return;
-                }
-                if (filterKey === 'pixelate') {
-                    this.canvasRef.handler.imageHandler.applyFilterByType(filterKey, changedValue[filterKey].enabled, { blocksize: filterValue.blocksize });
-                    return;
-                }
-                if (filterKey === 'blur') {
-                    this.canvasRef.handler.imageHandler.applyFilterByType(filterKey, changedValue[filterKey].enabled, { value: filterValue.value });
-                    return;
-                }
-                this.canvasRef.handler.imageHandler.applyFilterByType(filterKey, changedValue[filterKey]);
+                const filterValue = (allValues.filters && allValues.filters[filterKey]) || changedValue[filterKey];
+                const slice = changedValue[filterKey];
+                const enabled = typeof slice === 'boolean'
+                    ? slice
+                    : !!(filterValue && filterValue.enabled);
+                const payload = this.filterPayload(filterKey, filterValue);
+                this.filterImages(selectedItem).forEach((image) => {
+                    this.canvasRef.handler.imageHandler.applyFilterByType(filterKey, enabled, payload, image);
+                });
                 return;
             }
             if (changedKey === 'chartOption') {
@@ -374,14 +435,7 @@ class ImageMapEditor extends Component {
                 }
                 return;
             }
-            if (selectedItem && selectedItem.group) {
-                selectedItem.set(changedKey, changedValue);
-                selectedItem.dirty = true;
-                selectedItem.group.dirty = true;
-                this.canvasRef.canvas.requestRenderAll();
-                return;
-            }
-            this.canvasRef.handler.set(changedKey, changedValue);
+            this.applyProperty(selectedItem, changedKey, changedValue);
         },
         onChangeWorkArea: (changedKey, changedValue, allValues) => {
             if (changedKey === 'layout') {
@@ -967,6 +1021,7 @@ class ImageMapEditor extends Component {
                     showLoading={this.showLoading} 
                     onChange={onChange}
                     selectedItem={selectedItem}
+                    onSelectAllImages={this.onSelectAllImages}
                     onChangeAnimations={onChangeAnimations}
                     onChangeStyles={onChangeStyles}
                     onChangeDataSources={onChangeDataSources}

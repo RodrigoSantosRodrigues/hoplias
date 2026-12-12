@@ -552,8 +552,14 @@ html.dark .page .rde-editor-configurations .ant-upload-text {
   color: rgba(0, 0, 0, 0.85);
 }
 
-html.dark .page .rde-editor-configurations .ant-form-item-label > label {
-  color: rgba(0, 0, 0, 0.85);
+html.dark .page .rde-editor-configurations .ant-form-item-label > label,
+html.dark .page .rde-editor-configurations .ant-form-item-label > label span,
+html.dark .page .rde-editor-configurations .editor-file-label,
+html.dark .page .rde-editor-configurations .editor-file-name,
+html.dark .page .rde-editor-configurations .ant-form-item-control-input,
+html.dark .page .rde-editor-configurations .ant-form-item-control-input-content,
+html.dark .page .rde-editor-configurations .ant-empty-description {
+  color: var(--editor-text) !important;
 }
 
 .page .rde-main,
@@ -2162,6 +2168,12 @@ main:has(.editor-prototype) > .page {
 
 .page:has(.editor-prototype) .rde-editor-configurations .ant-collapse-header,
 .page:has(.editor-prototype) .rde-editor-configurations .ant-form-item-label > label,
+.page:has(.editor-prototype) .rde-editor-configurations .ant-form-item-label > label span,
+.page:has(.editor-prototype) .rde-editor-configurations .editor-file-label,
+.page:has(.editor-prototype) .rde-editor-configurations .editor-file-name,
+.page:has(.editor-prototype) .rde-editor-configurations .ant-form-item-control-input,
+.page:has(.editor-prototype) .rde-editor-configurations .ant-form-item-control-input-content,
+.page:has(.editor-prototype) .rde-editor-configurations .ant-empty-description,
 .page:has(.editor-prototype) .rde-editor-configurations .ant-upload-text,
 .page:has(.editor-prototype) .rde-editor-configurations .ant-form-item,
 .page:has(.editor-prototype) .rde-editor-configurations input,
@@ -2169,6 +2181,18 @@ main:has(.editor-prototype) > .page {
 .page:has(.editor-prototype) .editor-recent-item,
 .page:has(.editor-prototype) .editor-recent-item strong {
   color: var(--editor-text) !important;
+}
+
+.page:has(.editor-prototype) .rde-editor-configurations .rde-action-tag.ant-tag {
+  color: var(--editor-text) !important;
+  background: transparent !important;
+  border: 1px solid var(--editor-border) !important;
+}
+
+.page:has(.editor-prototype) .rde-editor-configurations .rde-action-tag.ant-tag-checkable-checked {
+  color: #111111 !important;
+  background: #f5c16c !important;
+  border-color: #f5c16c !important;
 }
 
 .page:has(.editor-prototype) .rde-editor-configurations .ant-upload-hint,
