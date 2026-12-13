@@ -1,0 +1,47 @@
+{
+  "error": false,
+  "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJleHAiOjE2OTUzMzU0NzUsImlhdCI6MTY5NTI0OTA3NSwic3ViIjoyfQ.RLNsvatL8ZunCxqJ1W35ch6FVKSVWkZ36_lHpXtBxK8",
+  "data": {
+      "deleted_at": null,
+      "created_by_user": 1,
+      "deleted_by_user": null,
+      "name": "Genesy S",
+      "password": null,
+      "phone": "0000000000",
+      "actived_at": "2023-09-20T22:30:43.554384",
+      "roles": [
+          "ADMINISTRATOR",
+          "SECRETARY_OF_GOVERNMENT_MUNICIPAL_SECRETARY",
+          "SECRETARY_OF_ADMINISTRATION",
+          "SECRETARY_OF_FINANCE",
+          "SECRETARY_OF_EDUCATION_AND_CULTURE",
+          "SECRETARY_OF_SPORT_AND_LEISURE",
+          "SECRETARY_OF_HEALTH_AND_SANITATION",
+          "SECRETARY_OF_ASSISTANCE_AND_WORKS",
+          "SECRETARY_ECONOMIC_DEVELOPMENT_AGRICULTURE_ENVIRONMENT",
+          "SECRETARY_OF_INFRASTRUCTURE_AND_TRAFFIC",
+          "SETTINGS",
+          "specie"
+      ],
+      "customer_id": 1,
+      "modified_by_user": null,
+      "modified_at": "2023-09-20T22:30:43.554372",
+      "created_at": "2023-09-20T22:30:43.554355",
+      "id": 2,
+      "email": "genesy@mailinator.com",
+      "cpf_cnpj": "11965894598",
+      "active": true,
+      "deactived_at": null,
+      "rules": [
+          "VIEW_COORDINATOR",
+          "ADD_COORDINATOR",
+          "EDIT_COORDINATOR",
+          "ADD_specie",
+          "EDIT_specie",
+          "VISUALIZED_specie",
+          "EXPORT_COORDINATOR",
+          "SEARCH_specie_kariotypeS"
+      ]
+  },
+  "expires_in": "1"
+}

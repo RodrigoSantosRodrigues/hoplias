@@ -3,7 +3,7 @@
   "main": "src/app.js",
   "license": "CC-BY-NC-4.0",
   "author": { "name": "Rodrigo J. R. dos Santos", "email": "rodrjuniorsantos@gmail.com" },
-  "version": "1.0.1-alpha",
+  "version": "2.0.0-alpha",
   "description": "Web Toolkit For Automated Kariotype Assembly and Chromosomal Analysis",
   "homepage": "https://github.com/RodrigoSantosRodrigues/hoplias",
   "scripts": {

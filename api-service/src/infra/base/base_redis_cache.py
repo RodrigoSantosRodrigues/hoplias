@@ -108,6 +108,15 @@ class BaseRedisCache:
         if self.redis:
             await self._safe_close()
 
+def image_data_url(value):
+    if isinstance(value, bytes):
+        return "data:image/png;base64," + base64.b64encode(value).decode("utf-8")
+    if isinstance(value, str) and value.startswith("data:'image/"):
+        return "data:" + value[len("data:'"):].replace("';base64,", ";base64,", 1)
+    if isinstance(value, str) and value.startswith("data:image/"):
+        return value
+    return None
+
 def with_cache(cache_key_fn: Callable[..., str]):
     def decorator(method):
         @wraps(method)
@@ -125,12 +134,9 @@ def with_cache(cache_key_fn: Callable[..., str]):
                 
                 try:
                     cached = await self._cache.get(cache_key)
-                    if cached is not None:
-                        if isinstance(cached, str) and cached.startswith("data:'image/png';base64,"):
-                            return cached
-                        elif isinstance(cached, bytes):
-                            binary = base64.b64encode(cached).decode('utf-8')
-                            return f"data:'image/png';base64,{binary}"
+                    data_url = image_data_url(cached)
+                    if data_url is not None:
+                        return data_url
                 except Exception as cache_get_error:
                     logging.error(f"Cache get operation failed: {cache_get_error}")
                 
@@ -139,7 +145,7 @@ def with_cache(cache_key_fn: Callable[..., str]):
                 if result:
                     try:
                         to_store = result
-                        if isinstance(result, str) and result.startswith("data:'image/png';base64,"):
+                        if isinstance(result, str) and result.startswith("data:"):
                             to_store = base64.b64decode(result.split(",")[1])
                         await self._cache.set(cache_key, to_store)
                     except Exception as cache_set_error:

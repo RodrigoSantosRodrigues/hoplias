@@ -35,12 +35,18 @@ class RpcProxy:
       async with httpx.AsyncClient(timeout=timeout) as client:
         try:
           api_response = await client.post(url, json=data, headers=self.__headers)
+          if not api_response.content:
+            logging.error(f"Empty response from {url} status {api_response.status_code}")
+            return False
           response = api_response.json()
         except httpx.HTTPStatusError as ex:
           logging.error(f"HTTP error: {ex}")
           return False
         except httpx.RequestError as ex:
           logging.error(f"Request error: {ex}")
+          return False
+        except ValueError as ex:
+          logging.error(f"Invalid JSON from {url}: {ex}")
           return False
 
       return response

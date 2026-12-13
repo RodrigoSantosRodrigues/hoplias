@@ -6,7 +6,7 @@ services:
       - ${XDG_RUNTIME_DIR}/docker.sock:/var/run/docker.sock
       - /run/lib/docker/volumes:/run/lib/docker/volumes
     ports:
-      - "9000:9000"
+      - "127.0.0.1:9000:9000"
     networks:
       custom_network:
           ipv4_address: 172.20.0.101
@@ -19,9 +19,9 @@ services:
       - RABBITMQ_DEFAULT_USER=${RABBIT_USER}
       - RABBITMQ_DEFAULT_PASS=${RABBIT_PASSWORD}
     ports:
-      - "5672:5672"
-      - "15672:15672"
-      - "25676:25676"
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+      - "127.0.0.1:25676:25676"
     volumes:
       - rabbitmq_data:/run/lib/rabbitmq
     networks:
@@ -35,7 +35,7 @@ services:
     environment:
       - REDIS_PASSWORD=${REDIS_PASSWORD}
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - redis_data:/data
     networks:
@@ -47,27 +47,51 @@ services:
       timeout: 5s
       retries: 5
 
-  # hoplias-chatbot:
-  #   container_name: hoplias-chatbot
-  #   build:
-  #     context: ./gui
-  #     dockerfile: Dockerfile.chatbot
-  #   volumes:
-  #     - ./gui:/app
-  #   restart: unless-stopped
-  #   ports:
-  #     - "3001:80"
-  #   environment:
-  #     - NODE_ENV=production
-  #     - SKIP_PREFLIGHT_CHECK=true
-  #     - GENERATE_SOURCEMAP=false
-  #     - WDS_SOCKET_HOST=172.19.0.100
-  #     - CHOKIDAR_USEPOLLING=true
-  #     - WATCHPACK_POLLING=true
-  #     - HTTPS=true
-  #   networks:
-  #     pubnetwork:
-  #      ipv4_address: 172.19.0.100
+  hoplias-chatbot-postgres:
+    container_name: hoplias-chatbot-postgres
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${CHATBOT_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${CHATBOT_POSTGRES_PASSWORD}
+      POSTGRES_DB: hoplias_chatbot
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - custom_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d hoplias_chatbot"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  hoplias-chatbot:
+    container_name: hoplias-chatbot
+    build:
+      context: ./hoplias-chatbot
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_SERVICE: http://localhost:8005/api/v1
+        NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    ports:
+      - "127.0.0.1:3001:3001"
+    environment:
+      POSTGRES_URL: postgres://${CHATBOT_POSTGRES_USER}:${CHATBOT_POSTGRES_PASSWORD}@hoplias-chatbot-postgres:5432/hoplias_chatbot
+      AUTH_SECRET: ${AUTH_SECRET}
+      JWT_SIGNATURE_TOKEN: ${JWT_SIGNATURE_TOKEN}
+      HOPLIAS_API_HOST: ${HOPLIAS_API_HOST:-http://hoplias-api-service:8005/api/v1}
+      NEXT_PUBLIC_API_SERVICE: http://localhost:8005/api/v1
+      NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      XAI_API_KEY: ${XAI_API_KEY:-${AI_GPT_API_KEY:-}}
+      BLOB_READ_WRITE_TOKEN: ${BLOB_READ_WRITE_TOKEN:-}
+      REDIS_URL: ${REDIS_URL:-redis://hoplias-redis:6379}
+      AUTH_TRUST_HOST: "true"
+    depends_on:
+      hoplias-chatbot-postgres:
+        condition: service_healthy
+    networks:
+      - custom_network
+    restart: unless-stopped
 
   hoplias-gateway:
     container_name: hoplias-gateway
@@ -79,7 +103,7 @@ services:
       - ./gateway:/app
     restart: unless-stopped
     ports:
-      - "8001:8001"
+      - "127.0.0.1:8001:8001"
     env_file:
       - .env
     environment:
@@ -105,7 +129,7 @@ services:
       - ./api-service/:/app
     restart: unless-stopped
     ports:
-      - "8005:8005"
+      - "127.0.0.1:8005:8005"
     env_file:
       - .env
     environment:
@@ -134,7 +158,7 @@ services:
       - ./segmentation/:/app
     restart: unless-stopped
     ports:
-      - "8003:8003"
+      - "127.0.0.1:8003:8003"
     environment:
       - DEBUG=1
       - LOGLEVEL=DEBUG
@@ -162,7 +186,7 @@ services:
       - ./classification:/app
     restart: unless-stopped
     ports:
-      - "8004:8004"
+      - "127.0.0.1:8004:8004"
     environment:
       - DEBUG=1
       - LOGLEVEL=DEBUG
@@ -194,7 +218,7 @@ services:
       - ./ideogram:/app
     restart: unless-stopped
     ports:
-      - "8007:8007"
+      - "127.0.0.1:8007:8007"
     environment:
       - DEBUG=1
       - LOGLEVEL=DEBUG
@@ -216,7 +240,7 @@ services:
     container_name: prometheus
     image: prom/prometheus
     ports:
-      - "9090:9090"
+      - "127.0.0.1:9090:9090"
     networks:
       - custom_network
     restart: unless-stopped
@@ -235,7 +259,7 @@ services:
       - GF_SERVER_ROOT_URL=http://200.17.76.43:8080/grafana/
       - GF_SERVER_SERVE_FROM_SUB_PATH=true
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     networks:
       - custom_network
     restart: unless-stopped
@@ -249,7 +273,7 @@ services:
     container_name: hoplias-api-service-mongo
     restart: unless-stopped
     ports:
-      - "27017:27017"
+      - "127.0.0.1:27017:27017"
     volumes:
       - mongo_data_api:/data/db
     networks:
@@ -302,15 +326,15 @@ services:
     restart: unless-stopped
     ports:
       # Graylog web interface and REST API
-      - 9001:9001
+      - "127.0.0.1:9001:9001"
       # Syslog TCP
-      - 1514:1514
+      - "127.0.0.1:1514:1514"
       # Syslog UDP
-      - 1514:1514/udp
+      - "127.0.0.1:1514:1514/udp"
       # GELF TCP
-      - 12201:12201
+      - "127.0.0.1:12201:12201"
       # GELF UDP
-      - 12201:12201/udp
+      - "127.0.0.1:12201:12201/udp"
     networks:
       - custom_network
 
@@ -321,15 +345,15 @@ services:
       dockerfile: config/nginx-less.Dockerfile
     # Ports removed - nginx is now only accessible via Cloudflare Tunnel
     ports:
-      - "8080:80"
-      - "8443:443"
+      - "127.0.0.1:8080:80"
+      - "127.0.0.1:8443:443"
     volumes:
       - ./config:/config
       - /etc/letsencrypt:/etc/letsencrypt:ro
       - /tmp/acme_challenge:/tmp/acme_challenge
     restart: unless-stopped
-    # depends_on:
-    #   - hoplias-chatbot
+    depends_on:
+      - hoplias-chatbot
     networks:
       pubnetwork:
       custom_network:

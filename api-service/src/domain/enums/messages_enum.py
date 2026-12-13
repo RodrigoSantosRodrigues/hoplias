@@ -6,6 +6,7 @@ class MessagesEnum:
   EMPTY_FIELD_LOGIN = "Email ou senha não informado"
   LOGIN_NOT_FOUND = "Email não encontrado"
   LOGIN_CREDENTIALS_ERROR = "Email e/ou senha inválido"
+  LOGIN_EMAIL_NOT_ALLOWED = "Email não permitido para login"
   INFRIGEMENT_ALREAD_EXISTS = "Infração já está cadastrada"
   INFRIGEMENT_NOT_EXISTS = "Infração não existe"
   INCISED_ALREAD_EXISTS = "Inciso já está cadastrado"

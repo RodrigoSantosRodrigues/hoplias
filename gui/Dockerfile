@@ -57,4 +57,4 @@ COPY --from=builder /app/dist ./dist
 
 VOLUME /output
 
-CMD ["sh", "-c", "find dist -maxdepth 2 -type f \\( -name '*.deb' -o -name '*.tar.xz' -o -name '*.exe' -o -name '*.zip' -o -name '*.AppImage' -o -name '*.dmg' \\) -exec cp -f {} /output/ \\;"]
+CMD ["sh", "-c", "find dist -maxdepth 2 -type f \\( -name '*.deb' -o -name '*.tar.xz' -o -name '*.exe' -o -name '*.zip' -o -name '*.AppImage' -o -name '*.dmg' -o -name '*.blockmap' \\) -exec cp -f {} /output/ \\;"]

@@ -1,6 +1,6 @@
 {
     "name": "hoplias",
-    "version": "1.0.1-alpha",
+    "version": "2.0.0-alpha",
     "description": "deploy",
     "scripts": {
       "build": "./deploy.sh"

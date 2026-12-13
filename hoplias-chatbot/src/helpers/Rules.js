@@ -1,0 +1,81 @@
+const Rules = {
+  ADD_SPECIE: 'Cadastrar espécie',
+  VIEW_SPECIE: 'Visualizar espécie',
+  EDIT_SPECIE: 'Editar espécie',
+  EXPORT_SPECIE: 'Exportar espécie',
+  REMOVE_ESPECIE: 'Remover espécie',
+
+  SEARCH_KARIOTYPE: 'Pesquisar cariotipo',
+  VIEW_KARIOTYPE: 'Visualizar cariotipo',
+  ADD_KARIOTYPE: 'Cadastrar cariotipo',
+  EDIT_KARIOTYPE: 'Editar cariotipo',
+  EXPORT_KARIOTYPE: 'Exportar cariotipo',
+  REMOVE_KARIOTYPE: 'Remover cariótipo',
+
+  ADD_FOLDER: 'Cadastrar pasta',
+  VIEW_FOLDER: 'Visualizar pasta',
+  EDIT_FOLDER: 'Editar pasta',
+  EXPORT_FOLDER: 'Exportar pasta',
+  REMOVE_FOLDER: 'Remover pasta',
+
+  ADD_IDEOGRAM: 'Cadastrar ideograma',
+  VIEW_IDEOGRAM: 'Visualizar ideograma',
+  EDIT_IDEOGRAM: 'Editar ideograma',
+  EXPORT_IDEOGRAM: 'Exportar ideograma',
+  REMOVE_IDEOGRAM: 'Remover ideograma',
+};
+
+const RulesKeys = {
+  ADD_SPECIE: 'ADD_SPECIE',
+  VIEW_SPECIE: 'VIEW_SPECIE',
+  EDIT_SPECIE: 'EDIT_SPECIE',
+  EXPORT_SPECIE: 'EXPORT_SPECIE',
+  REMOVE_SPECIE: 'REMOVE_SPECIE',
+
+  SEARCH_KARIOTYPE: 'SEARCH_KARIOTYPE',
+  VIEW_KARIOTYPE: 'VIEW_KARIOTYPE',
+  ADD_KARIOTYPE: 'ADD_KARIOTYPE',
+  EDIT_KARIOTYPE: 'EDIT_KARIOTYPE',
+  EXPORT_KARIOTYPE: 'EXPORT_KARIOTYPE',
+  REMOVE_KARIOTYPE: 'REMOVE_KARIOTYPE',
+
+  ADD_FOLDER: 'ADD_FOLDER',
+  VIEW_FOLDER: 'VIEW_FOLDER',
+  EDIT_FOLDER: 'EDIT_FOLDER',
+  EXPORT_FOLDER: 'EXPORT_FOLDER',
+  REMOVE_FOLDER: 'REMOVE_FOLDER',
+
+  ADD_IDEOGRAM: 'ADD_IDEOGRAM',
+  VIEW_IDEOGRAM: 'VIEW_IDEOGRAM',
+  EDIT_IDEOGRAM: 'EDIT_IDEOGRAM',
+  EXPORT_IDEOGRAM: 'EXPORT_IDEOGRAM',
+  REMOVE_IDEOGRAM: 'REMOVE_IDEOGRAM'
+};
+
+const rules= [
+  "EDIT_KARIOTYPE",
+  "ADD_KARIOTYPE",
+  "VIEW_KARIOTYPE",
+  "EXPORT_KARIOTYPE",
+  "REMOVE_KARIOTYPE",
+
+  "EDIT_IDEOGRAM",
+  "ADD_IDEOGRAM",
+  "VIEW_IDEOGRAM",
+  "EXPORT_IDEOGRAM",
+  "REMOVE_IDEOGRAM",
+
+  "EDIT_FOLDER",
+  "ADD_FOLDER",
+  "VIEW_FOLDER",
+  "EXPORT_FOLDER",
+  "REMOVE_FOLDER",
+
+  "EDIT_SPECIE",
+  "ADD_SPECIE",
+  "VIEW_SPECIE",
+  "EXPORT_SPECIE",
+  "REMOVE_SPECIE"
+]
+
+export { Rules, RulesKeys, rules };

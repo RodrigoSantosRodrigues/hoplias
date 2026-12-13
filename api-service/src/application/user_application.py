@@ -26,7 +26,14 @@ from ..infra.base.client_zohomail import ClientZoho
 from ..infra.base.client_google_auth import ClientGoogleAuth
 from ..domain.enums.messages_enum import MessagesEnum
 from ..domain.enums.rules_enum import RolesEnum
-from ..helpers.utils import generate_hash, verify_password, generate_code, to_boolean
+from ..helpers.utils import (
+  generate_hash,
+  verify_password,
+  generate_code,
+  to_boolean,
+  is_blocked_login_email,
+  is_administrator_email,
+)
 from ..helpers.mappers import FileManagerMappers
 
 
@@ -39,6 +46,12 @@ async def create_token(
     return {
       'error': True,
       'message': MessagesEnum.EMPTY_FIELD_LOGIN
+    }
+
+  if is_blocked_login_email(data.email):
+    return {
+      'error': True,
+      'message': MessagesEnum.LOGIN_EMAIL_NOT_ALLOWED
     }
 
   user_repository = UserRepository(db)
@@ -74,7 +87,7 @@ async def create_token(
   return {
     'error': False,
     'token': token,
-    'data': {**user, "id": str(user.get('_id'))},
+    'data': {**user, "id": str(user.get('_id')), "is_administrator": is_administrator_email(user.get('email'))},
     'expires_in': token_expires_in
   }
 
@@ -120,7 +133,7 @@ async def create_token_desktop(
   return {
     'error': False,
     'token': token,
-    'data': {**user, "id": str(user.get('_id'))},
+    'data': {**user, "id": str(user.get('_id')), "is_administrator": is_administrator_email(user.get('email'))},
     'expires_in': token_expires_in
   }
 
@@ -254,7 +267,7 @@ async def create_user_google(
   return {
     'error': False,
     'token': token,
-    'data': {**user_data, "id": str(user_data.get('_id'))},
+    'data': {**user_data, "id": str(user_data.get('_id')), "is_administrator": is_administrator_email(user_data.get('email'))},
     'expires_in': token_expires_in
   }
 
@@ -293,7 +306,7 @@ async def create_token_chatbot(
   return {
     'error': False,
     'token': token,
-    'data': {**user, "id": str(user.get('_id'))},
+    'data': {**user, "id": str(user.get('_id')), "is_administrator": is_administrator_email(user.get('email'))},
     'expires_in': token_expires_in
   }
 
@@ -312,7 +325,7 @@ async def get_user(
     }
 
   user['password']= None
-  return {**user, "id": str(user.get('_id'))}
+  return {**user, "id": str(user.get('_id')), "is_administrator": is_administrator_email(user.get('email'))}
 
 
 async def update_user(

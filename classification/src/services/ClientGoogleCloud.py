@@ -19,6 +19,11 @@ class ClientGoogleCloud:
         self._client = self._setup_client()
 
     def _setup_client(self):
+        private_key = os.getenv("GCP_PRIVATE_KEY") or ""
+        if not (os.getenv("GCP_PROJECT_ID") or "").strip() or not (os.getenv("GCP_CLIENT_EMAIL") or "").strip():
+            return None
+        if "BEGIN" not in private_key or "PRIVATE KEY" not in private_key:
+            return None
         credentials_info = {
             "type": "service_account",
             "project_id": os.getenv("GCP_PROJECT_ID"),

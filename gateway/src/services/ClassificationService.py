@@ -53,10 +53,12 @@ def preclassification():
   try:
     req_data = request.get_json()
     response = rpc_proxy('preclassification', req_data)
-    return custom_response(response, response.get('status_code'))
+    if not response:
+      return custom_response({'error': 'classification unavailable'}, 502)
+    return custom_response(response, response.get('status_code', 200))
   except Exception as error:
     logging.error(f"Response rpc: {error}")
-    return custom_response({'error': error}, 500)
+    return custom_response({'error': str(error)}, 500)
 
 @classification_api.route('/classification', methods=['POST'])
 @Auth.auth_required

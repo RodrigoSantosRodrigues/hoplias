@@ -1,5 +1,6 @@
 import uuid
 import logging
+import datetime
 from fastapi import Request
 from motor.motor_asyncio import AsyncIOMotorCollection
 from typing import Dict
@@ -11,14 +12,14 @@ from ..helpers.mappers import RoutePathGateway, Bucket
 from ..helpers.utils import (
   get_payload_after_first_centromere_request, 
   get_payload_remine_queue,
-  clean_base64
+  clean_base64,
+  storage_target,
 )
 from ..infra.repository.category_repository import CategoryRepository
 from ..domain.interfaces.dto.category_dto import CategoryData
 from ..infra.repository.kariotype_repository import KariotypeRepository
 from ..infra.repository.ideogram_repository import IdeogramRepository
 from ..infra.base.client_s3 import ClientS3
-from ..infra.base.client_google_drive import ClientGoogleDrive
 from ..infra.base.client_google_cloud import ClientGoogleCloudStorage
 from ..infra.base.client_local_storage import ClientLocalStorage
 from ..domain.model.ideogram_model import IdeogramModel
@@ -45,12 +46,10 @@ class AnalyseChromosomes:
     self.__db = db
     self.__auth = auth
     self.__endpoint_url = endpoint_url
-    self.__account_gcp = account_gcp
-    self.__local_storage = self.request.app.config.HOST_DOCUMENTS_DIR is not None
-    self.__client_s3 = ClientS3(self.request.app.config)
-    self.__client_google_drive = ClientGoogleDrive(self.request.app.config)
-    self.__client_google_cloud = ClientGoogleCloudStorage(self.request.app.config)
-    self.__client_local_storage = ClientLocalStorage(self.request.app.config)
+    self.__storage = storage_target(self.request.app.config)
+    self.__client_s3 = ClientS3(self.request.app.config) if self.__storage == "s3" else None
+    self.__client_google_cloud = ClientGoogleCloudStorage(self.request.app.config) if self.__storage == "gcs" else None
+    self.__client_local_storage = ClientLocalStorage(self.request.app.config) if self.__storage == "local" else None
     self.rpc_proxy = RpcProxy(self.request.app.config)
     self.kariotype_repository = KariotypeRepository(self.__db)
     self.ideogram_repository = IdeogramRepository(self.__db)
@@ -105,7 +104,7 @@ class AnalyseChromosomes:
       file_id = str(uuid.uuid4())
       file_name = f"{file_id}.png"
  
-      if not self.__account_gcp and not self.__local_storage:
+      if self.__storage == "s3":
         await self.__client_s3.upload_image(
           clean_base64(self.chromosomes['src']),
           Bucket.BUCKET,
@@ -114,7 +113,7 @@ class AnalyseChromosomes:
         data.file_s3 = file_name
         data.folder_s3 = file_id
 
-      elif not self.__local_storage:
+      elif self.__storage == "gcs":
         await self.__client_google_cloud.upload_image(
           clean_base64(self.chromosomes['src']),
           f"{account_id}/{file_id}/{file_name}",
@@ -122,7 +121,7 @@ class AnalyseChromosomes:
         data.file_gcs = file_name
         data.folder_gcs = file_id
 
-      elif self.__local_storage:
+      else:
         await self.__client_local_storage.upload_image(
           clean_base64(self.chromosomes['src']),
           f"{Bucket.BUCKET}/{account_id}/{file_id}/{file_name}",
@@ -168,8 +167,8 @@ class AnalyseChromosomes:
         'message': MessagesEnum.NOT_FOUND
       }
 
-    if len(kariotype.get('chromosomes', [])) > 0 and self.__account_gcp:
-      if kariotype.get('folder_gcs'):
+    if len(kariotype.get('chromosomes', [])) > 0:
+      if kariotype.get('folder_gcs') and self.__client_google_cloud:
         await self.__client_google_cloud.remove_folder_by_name(
           kariotype.get('folder_gcs'),
           Bucket.FOLDER_BASE
@@ -178,10 +177,10 @@ class AnalyseChromosomes:
       if kariotype.get('folder_s3'):
         pass # TODO: Implement S3 folder removal
       
-      if kariotype.get('folder_local'):
+      if kariotype.get('folder_local') and self.__client_local_storage:
         await self.__client_local_storage.remove_folder_by_name(
-          account_id,
-          kariotype.get('folder_local')
+          f"{account_id}/{kariotype.get('folder_local')}",
+          Bucket.FOLDER_BASE
         )
 
     base_objects, total_batches = get_payload_after_first_centromere_request(self.chromosomes.get('objects', []))
@@ -209,7 +208,7 @@ class AnalyseChromosomes:
         file_rgb_name = f"{str(uuid.uuid4())}.png"
         file_gray_name = f"{str(uuid.uuid4())}.png"
         
-        if not self.__account_gcp and not self.__local_storage:
+        if self.__storage == "s3":
           task = self.__client_s3.upload_image(
               clean_base64(item['base64_rgb']),
               Bucket.BUCKET,
@@ -225,7 +224,7 @@ class AnalyseChromosomes:
           base_objects[index]['file_rgb_s3'] = file_rgb_name
           base_objects[index]['file_gray_s3'] = file_gray_name
           
-        elif not self.__local_storage:
+        elif self.__storage == "gcs":
           await self.__client_google_cloud.upload_image(
             clean_base64(item['base64_rgb']),
             f"{account_id}/{kariotype.get('folder_gcs')}{Bucket.CROPED_RGB_FOLDERS}{file_rgb_name}"
@@ -237,7 +236,7 @@ class AnalyseChromosomes:
           base_objects[index]['file_rgb_gcs'] = file_rgb_name
           base_objects[index]['file_gray_gcs'] = file_gray_name
 
-        elif self.__local_storage:
+        elif self.__storage == "local":
           await self.__client_local_storage.upload_image(
             clean_base64(item['base64_rgb']),
             f"{Bucket.BUCKET}/{account_id}/{kariotype.get('folder_local')}{Bucket.CROPED_RGB_FOLDERS}{file_rgb_name}"
@@ -253,7 +252,7 @@ class AnalyseChromosomes:
         base_objects[index]['dimension'] = item['dimension']
         base_objects[index]['centromere_coord'] = item['centromere']
 
-      if not self.__account_gcp:
+      if self.__storage == "s3" and tasks:
         await asyncio.gather(*tasks)
 
       image_object = image_objects[0]
@@ -402,14 +401,22 @@ class AnalyseChromosomes:
       if not self.properties.id:
         created_ideogram = await self.ideogram_repository.create(
             IdeogramModel(
+                name=f"Ideogram {datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M')}"[:100],
+                description='',
                 kariotype_id=None,
                 text_gff=self.chromosomes.get('text_file'),
                 citogenetic_view=response.get('karioplot'),
                 citogenomic_view=response.get('detail_plot'),
-                user_id = self.user_id if not self.team_id else None,
-                team_id = self.team_id if self.team_id else None
+                categories=[],
+                user_id=self.__auth,
+                team_id=self.team_id if self.team_id else self.__auth,
             )
         )
+        if not created_ideogram:
+          return {
+            'success': False,
+            'message': MessagesEnum.ERROR_IN_REQUEST_GATEWAY
+          }
         response['ideogram'] = {**created_ideogram, "id": str(created_ideogram.get('_id'))}
 
       if self.properties.id:

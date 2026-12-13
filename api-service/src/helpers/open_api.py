@@ -7,7 +7,7 @@ def open_api(app):
       return app.openapi_schema
     openapi_schema = get_openapi(
       title="API Service hoplias",
-      version="1.0.1-alpha",
+      version="2.0.0-alpha",
       description="This is a very custom for hoplias",
       routes=app.routes,
     )

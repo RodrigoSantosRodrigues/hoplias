@@ -1,3 +1,4 @@
+import os
 import re
 import base64
 import secrets
@@ -14,6 +15,18 @@ from ..domain.enums.status_enum import StatusChromosomeEnum
 
 def custom_response(res, status_code):
   return JSONResponse(status_code=status_code, content=res)
+
+def administrator_emails():
+  raw = os.getenv("EMAIL_ADMINISTRATOR")
+  if raw is None or not str(raw).strip():
+    raw = os.getenv("ADMIN_EMAILS", "")
+  return {item.strip().lower() for item in str(raw).split(",") if item.strip()}
+
+def is_administrator_email(email) -> bool:
+  allow = administrator_emails()
+  if not email or not allow:
+    return False
+  return str(email).strip().lower() in allow
 
 # [DEPENDECY]
 def get_db(request: Request):
@@ -52,6 +65,87 @@ def to_boolean(value):
   if isinstance(value, (int, float)):
       return value == 1
   return False
+
+
+# Desktop/default account and known disposable/test email providers.
+BLOCKED_LOGIN_EMAILS = {
+  'default@mail.com',
+}
+
+BLOCKED_LOGIN_EMAIL_DOMAINS = {
+  'mailinator.com',
+  'mailinator.net',
+  'mailinator.org',
+  'guerrillamail.com',
+  'guerrillamail.info',
+  'guerrillamail.biz',
+  'guerrillamail.de',
+  'guerrillamail.net',
+  'guerrillamail.org',
+  'sharklasers.com',
+  'grr.la',
+  '10minutemail.com',
+  '10minutemail.net',
+  'tempmail.com',
+  'temp-mail.org',
+  'temp-mail.io',
+  'throwaway.email',
+  'yopmail.com',
+  'yopmail.fr',
+  'trashmail.com',
+  'trashmail.de',
+  'getnada.com',
+  'mailnesia.com',
+  'maildrop.cc',
+  'discard.email',
+  'fakeinbox.com',
+  'tempail.com',
+  'mohmal.com',
+  'emailondeck.com',
+  'mintemail.com',
+  'mailcatch.com',
+  'mytemp.email',
+  'tmpmail.org',
+  'tmpmail.net',
+  'ethereal.email',
+}
+
+
+def is_blocked_login_email(email: str) -> bool:
+  if not email or not isinstance(email, str):
+    return False
+
+  normalized = email.strip().lower()
+  if normalized in BLOCKED_LOGIN_EMAILS:
+    return True
+
+  if '@' not in normalized:
+    return False
+
+  domain = normalized.rsplit('@', 1)[-1]
+  if domain in BLOCKED_LOGIN_EMAIL_DOMAINS:
+    return True
+
+  # Catch subdomains of blocked providers (e.g. inbox.mailinator.com).
+  return any(domain.endswith('.' + blocked) for blocked in BLOCKED_LOGIN_EMAIL_DOMAINS)
+
+def gcp_credentials_ready(config) -> bool:
+  project = str(getattr(config, "GCP_PROJECT_ID", "") or "").strip()
+  email = str(getattr(config, "GCP_CLIENT_EMAIL", "") or "").strip()
+  key = str(getattr(config, "GCP_PRIVATE_KEY", "") or "")
+  return bool(project and email and "BEGIN" in key and "PRIVATE KEY" in key)
+
+def aws_credentials_ready(config) -> bool:
+  access_key = str(getattr(config, "AWS_ACCESS_KEY_ID", "") or "").strip()
+  secret_key = str(getattr(config, "AWS_SECRET_ACCESS_KEY", "") or "").strip()
+  return bool(access_key and secret_key)
+
+def storage_target(config) -> str:
+  if gcp_credentials_ready(config):
+    return "gcs"
+  if aws_credentials_ready(config):
+    return "s3"
+  return "local"
 
 def clean_base64(image_data):
   if image_data.startswith("data:image"):

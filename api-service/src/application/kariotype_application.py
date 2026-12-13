@@ -9,16 +9,90 @@ from ..infra.repository.kariotype_repository import KariotypeRepository
 from ..infra.repository.ideogram_repository import IdeogramRepository
 from ..helpers.mappers import FilterType, Bucket
 from ..infra.base.client_s3 import ClientS3
-from ..infra.base.client_google_drive import ClientGoogleDrive
 from ..infra.base.client_google_cloud import ClientGoogleCloudStorage
 from ..infra.base.client_local_storage import ClientLocalStorage
 from ..infra.repository.category_repository import CategoryRepository
 from ..domain.enums.messages_enum import MessagesEnum
 from ..domain.enums.rules_enum import RolesEnum
 from ..domain.interfaces.dto.category_dto import CategoryData
-from ..helpers.utils import slugify, get_payload_segmented_initial_request
+from ..helpers.utils import slugify, get_payload_segmented_initial_request, storage_target
 from ..helpers.editor_kario import EditorKario
+
+def storage_clients(request):
+  config = request.app.config
+  target = storage_target(config)
+  return {
+    "s3": ClientS3(config) if target == "s3" else None,
+    "gcs": ClientGoogleCloudStorage(config) if target == "gcs" else None,
+    "local": ClientLocalStorage(config) if target == "local" else None,
+  }
 from ..domain.enums.status_enum import StatusKariotypeEnum, StatusChromosomeEnum
+
+_IMAGE_FILE_KEYS = (
+  "file_gray_local",
+  "file_rgb_local",
+  "file_gray_s3",
+  "file_rgb_s3",
+  "file_gray_gcs",
+  "file_rgb_gcs",
+  "file_gray_drive",
+  "file_rgb_drive",
+  "id_chromosome",
+)
+
+
+def _copy_missing_image_fields(target, source):
+  if not isinstance(target, dict) or not isinstance(source, dict):
+    return
+  for key in _IMAGE_FILE_KEYS:
+    if not target.get(key) and source.get(key):
+      target[key] = source.get(key)
+
+
+def _index_canvas_images(objects, indexed=None):
+  indexed = indexed if indexed is not None else {}
+  for obj in objects or []:
+    if not isinstance(obj, dict):
+      continue
+    if obj.get("type") == "image" and obj.get("id") and obj.get("id") != "workarea":
+      indexed[obj.get("id")] = obj
+    if obj.get("type") == "group":
+      _index_canvas_images(obj.get("objects"), indexed)
+  return indexed
+
+
+def _restore_canvas_image_files(objects, chromosomes, previous_objects=None):
+  previous = _index_canvas_images(previous_objects or [])
+  chrom_by_id = {
+    str(chrom.get("id_chromosome")): chrom
+    for chrom in chromosomes or []
+    if isinstance(chrom, dict) and chrom.get("id_chromosome") is not None
+  }
+
+  def restore(obj):
+    if not isinstance(obj, dict):
+      return
+    if obj.get("type") == "group":
+      for child in obj.get("objects") or []:
+        restore(child)
+      return
+    if obj.get("type") != "image" or obj.get("id") == "workarea":
+      return
+    _copy_missing_image_fields(obj, previous.get(obj.get("id")))
+    _copy_missing_image_fields(obj, chrom_by_id.get(str(obj.get("id_chromosome"))))
+
+  for obj in objects or []:
+    restore(obj)
+
+
+def _clear_image_sources(objects):
+  for obj in objects or []:
+    if not isinstance(obj, dict):
+      continue
+    if obj.get("type") == "image":
+      obj["src"] = None
+    if obj.get("type") == "group":
+      _clear_image_sources(obj.get("objects"))
 
 
 async def create_kariotype(
@@ -79,10 +153,10 @@ async def get_by_search(
   by_today: bool = False
 ) -> Any:
   kariotype_repository = KariotypeRepository(db)
-  client_s3 = ClientS3(request.app.config)
-  client_drive = ClientGoogleDrive(request.app.config)
-  client_cloud = ClientGoogleCloudStorage(request.app.config)
-  client_local = ClientLocalStorage(request.app.config)
+  clients = storage_clients(request)
+  client_s3 = clients["s3"]
+  client_cloud = clients["gcs"]
+  client_local = clients["local"]
 
   kariotypes = await kariotype_repository.get_by_user_or_team(
     order_by=order_by,
@@ -100,20 +174,20 @@ async def get_by_search(
   for item in kariotypes['items']:
     account_id = item.get('team_id') if item.get('team_id') else item.get('user_id')
     
-    if item.get('folder_s3') and item.get('file_s3'):
+    if client_s3 and item.get('folder_s3') and item.get('file_s3'):
       base_64 = await client_s3.load_image(
         f"{account_id}/{item.get('folder_s3')}/{item.get('file_s3')}",
         Bucket.BUCKET
       )
       item['base64'] = base_64
 
-    if item.get('folder_gcs') and item.get('file_gcs'):
+    if client_cloud and item.get('folder_gcs') and item.get('file_gcs'):
       base_64 = await client_cloud.load_image(
         f"{account_id}/{item.get('folder_gcs')}/{item.get('file_gcs')}",
       )
       item['base64'] = base_64
 
-    if item.get('folder_local') and item.get('file_local'):
+    if client_local and item.get('folder_local') and item.get('file_local'):
       base_64 = await client_local.load_image(
         f"{Bucket.BUCKET}/{account_id}/{item.get('folder_local')}/{item.get('file_local')}",
       )
@@ -132,11 +206,11 @@ async def get_kariotype_by_id(
 ) -> Any:
   kariotype_repository = KariotypeRepository(db)
   ideogram_repository = IdeogramRepository(db)
-  client_s3 = ClientS3(request.app.config)
   editor_kario = EditorKario()
-  client_drive = ClientGoogleDrive(request.app.config)
-  client_cloud = ClientGoogleCloudStorage(request.app.config)
-  client_local = ClientLocalStorage(request.app.config)
+  clients = storage_clients(request)
+  client_s3 = clients["s3"]
+  client_cloud = clients["gcs"]
+  client_local = clients["local"]
 
   data = await kariotype_repository.get_by_id(id)
   if not data:
@@ -147,18 +221,18 @@ async def get_kariotype_by_id(
 
   account_id = data.get('team_id') if data.get('team_id') else data.get('user_id')
 
-  if data.get('folder_s3') and data.get('file_s3'):
+  if client_s3 and data.get('folder_s3') and data.get('file_s3'):
     base_64 = await client_s3.load_image(
       f"{account_id}/{data.get('folder_s3')}/{data.get('file_s3')}",
       Bucket.BUCKET
     )
 
-  if data.get('folder_gcs') and data.get('file_gcs'):
+  if client_cloud and data.get('folder_gcs') and data.get('file_gcs'):
     base_64 = await client_cloud.load_image(
       f"{account_id}/{data.get('folder_gcs')}/{data.get('file_gcs')}",
     )
 
-  if data.get('folder_local') and data.get('file_local'):
+  if client_local and data.get('folder_local') and data.get('file_local'):
     base_64 = await client_local.load_image(
       f"{Bucket.BUCKET}/{account_id}/{data.get('folder_local')}/{data.get('file_local')}",
     )
@@ -186,16 +260,16 @@ async def get_kariotype_by_id(
           base_rgb_64 = None
           base_gray_64 = None
           if start_index <= i <= end_index:
-            if chrom.get('file_gray_s3'):
+            if client_s3 and chrom.get('file_gray_s3'):
               base_gray_64 = await client_s3.load_image(
                 f"{account_id}/{data.get('folder_s3')}{Bucket.CROPED_GRAY_FOLDERS}{chrom.get('file_gray_s3')}",
                 Bucket.BUCKET
               )
-            if chrom.get('file_gray_gcs'):
+            if client_cloud and chrom.get('file_gray_gcs'):
               base_gray_64 = await client_cloud.load_image_(
                 f"{account_id}/{data.get('folder_gcs')}{Bucket.CROPED_GRAY_FOLDERS}{chrom.get('file_gray_gcs')}",
               )
-            if chrom.get('file_gray_local'):
+            if client_local and chrom.get('file_gray_local'):
               base_gray_64 = await client_local.load_image(
                 f"{Bucket.BUCKET}/{account_id}/{data.get('folder_local')}{Bucket.CROPED_GRAY_FOLDERS}{chrom.get('file_gray_local')}")
           return chrom, base_rgb_64, base_gray_64
@@ -221,6 +295,7 @@ async def get_kariotype_by_id(
 
   canva = data.get('canva', {})
   if data.get('status') == StatusKariotypeEnum.CLASSIFIED_CHROMOSOMES or filter_type == FilterType.REPORT:
+    _restore_canvas_image_files(canva.get('objects', []), chromosomes)
     items = editor_kario.get_items_base()
     tasks = []
     for index, chrom in enumerate(canva.get('objects', [])):
@@ -229,16 +304,16 @@ async def get_kariotype_by_id(
           max_concurrent_io = request.app.config.MAX_CONCURRENT_IO_LOAD_IMAGES
           async with asyncio.Semaphore(max_concurrent_io if max_concurrent_io else 10):
             base64_img = None
-            if chrom.get('file_gray_s3'):
+            if client_s3 and chrom.get('file_gray_s3'):
               base64_img = await client_s3.load_image(
                 f"{account_id}/{data.get('folder_s3')}{Bucket.CROPED_GRAY_FOLDERS}{chrom.get('file_gray_s3')}",
                 Bucket.BUCKET
               )
-            if chrom.get('file_gray_gcs'):
+            if client_cloud and chrom.get('file_gray_gcs'):
               base64_img = await client_cloud.load_image_(
                 f"{account_id}/{data.get('folder_gcs')}{Bucket.CROPED_GRAY_FOLDERS}{chrom.get('file_gray_gcs')}",
               )
-            if chrom.get('file_gray_local'):
+            if client_local and chrom.get('file_gray_local'):
               base64_img = await client_local.load_image(
                 f"{Bucket.BUCKET}/{account_id}/{data.get('folder_local')}{Bucket.CROPED_GRAY_FOLDERS}{chrom.get('file_gray_local')}"
               )
@@ -325,10 +400,12 @@ async def update_kariotype(
   
   if kariotype.get("status") == StatusKariotypeEnum.CLASSIFIED_CHROMOSOMES:
     canva = update_data.get("canva", {})
-    for obj in canva.get("objects", []):
-      if obj.get("type") == "image":
-        obj['src'] = None
-    
+    _restore_canvas_image_files(
+      canva.get("objects", []),
+      kariotype.get("chromosomes") or [],
+      (kariotype.get("canva") or {}).get("objects") or [],
+    )
+    _clear_image_sources(canva.get("objects", []))
     await kariotype_repository.update(kariotype, {"canva": canva})
 
   return {
@@ -345,9 +422,9 @@ async def remove_kariotype(
     auth: str
 ) -> Dict[str, str]:
   kariotype_repository = KariotypeRepository(db)
-  client_drive = ClientGoogleDrive(request.app.config)
-  client_cloud = ClientGoogleCloudStorage(request.app.config)
-  client_local = ClientLocalStorage(request.app.config)
+  clients = storage_clients(request)
+  client_cloud = clients["gcs"]
+  client_local = clients["local"]
 
   kariotype = await kariotype_repository.get_by_id(id)
   if not kariotype:
@@ -357,17 +434,17 @@ async def remove_kariotype(
     }
 
   account_id = kariotype.get('team_id') if kariotype.get('team_id') else kariotype.get('user_id')
-  if kariotype.get('folder_s3') and kariotype.get('file_s3'):
+  if client_cloud and kariotype.get('folder_s3') and kariotype.get('file_s3'):
     await client_cloud.remove_folder_by_name(
       account_id,                              
       kariotype.get('folder_s3')
     )
-  if kariotype.get('folder_gcs') and kariotype.get('file_gcs'):
+  if client_cloud and kariotype.get('folder_gcs') and kariotype.get('file_gcs'):
     await client_cloud.remove_folder_by_name(
       account_id,                              
       kariotype.get('folder_gcs')
     )
-  if kariotype.get('folder_local') and kariotype.get('file_local'):
+  if client_local and kariotype.get('folder_local') and kariotype.get('file_local'):
     await client_local.remove_folder_by_name(  
       account_id,                       
       kariotype.get('folder_local')

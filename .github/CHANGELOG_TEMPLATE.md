@@ -1,4 +1,4 @@
-# v1.0.0 - YYYY-MM-DD
+# v2.0.0 - YYYY-MM-DD
 
 ## 🚀 Features
 - [FHP-123] Real-time sync between X and Y

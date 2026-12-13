@@ -16,7 +16,19 @@ class ClientGoogleCloudStorage:
         self._cache = None
         self._client = None
         self._bucket = None
-        self._setup_client()
+        try:
+            if self._credentials_ready():
+                self._setup_client()
+        except Exception:
+            logging.exception("Google Cloud credentials are unavailable")
+            self._client = None
+            self._bucket = None
+
+    def _credentials_ready(self):
+        key = str(getattr(self.config, "GCP_PRIVATE_KEY", "") or "")
+        email = str(getattr(self.config, "GCP_CLIENT_EMAIL", "") or "").strip()
+        project = str(getattr(self.config, "GCP_PROJECT_ID", "") or "").strip()
+        return bool(project and email and "BEGIN" in key and "PRIVATE KEY" in key)
 
     def _setup_client(self):
         credentials_info = {
