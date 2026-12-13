@@ -2,17 +2,19 @@
 
 ## Downloads
 
-[![Windows](https://img.shields.io/badge/Windows-Download-blue?style=for-the-badge&logo=windows)](./dist_win/Hoplias%20gui%202.0.0-alpha.exe)
-[![macOS](https://img.shields.io/badge/macOS-Download-silver?style=for-the-badge&logo=apple)](./dist_mac/Hoplias%20gui-2.0.0-alpha-mac.zip)
-[![Linux](https://img.shields.io/badge/Linux-Download-orange?style=for-the-badge&logo=linux)](./dist_linux/hoplias-gui_2.0.0-alpha_amd64.deb)
+v2.0.0 alpha installers are attached to the GitHub release. They are not stored in this repository.
+
+[![Windows](https://img.shields.io/badge/Windows-Download-blue?style=for-the-badge&logo=windows)](https://github.com/RodrigoSantosRodrigues/hoplias/releases/download/v2.0.0-alpha/Hoplias%20gui%202.0.0-alpha.exe)
+[![macOS](https://img.shields.io/badge/macOS-Download-silver?style=for-the-badge&logo=apple)](https://github.com/RodrigoSantosRodrigues/hoplias/releases/download/v2.0.0-alpha/Hoplias%20gui-2.0.0-alpha-mac.zip)
+[![Linux](https://img.shields.io/badge/Linux-Download-orange?style=for-the-badge&logo=linux)](https://github.com/RodrigoSantosRodrigues/hoplias/releases/download/v2.0.0-alpha/hoplias-gui_2.0.0-alpha_amd64.deb)
 
 | Platform | File | Download |
 | --- | --- | --- |
-| Windows | Portable exe | [Hoplias gui 2.0.0-alpha.exe](./dist_win/Hoplias%20gui%202.0.0-alpha.exe) |
-| Windows | Zip | [Hoplias gui-2.0.0-alpha-win.zip](./dist_win/Hoplias%20gui-2.0.0-alpha-win.zip) |
-| macOS | Zip | [Hoplias gui-2.0.0-alpha-mac.zip](./dist_mac/Hoplias%20gui-2.0.0-alpha-mac.zip) |
-| Linux | deb | [hoplias-gui_2.0.0-alpha_amd64.deb](./dist_linux/hoplias-gui_2.0.0-alpha_amd64.deb) |
-| Linux | tar.xz | [hoplias-gui-2.0.0-alpha.tar.xz](./dist_linux/hoplias-gui-2.0.0-alpha.tar.xz) |
+| Windows | Portable exe | [Hoplias gui 2.0.0-alpha.exe](https://github.com/RodrigoSantosRodrigues/hoplias/releases/download/v2.0.0-alpha/Hoplias%20gui%202.0.0-alpha.exe) |
+| Windows | Zip | [Hoplias gui-2.0.0-alpha-win.zip](https://github.com/RodrigoSantosRodrigues/hoplias/releases/download/v2.0.0-alpha/Hoplias%20gui-2.0.0-alpha-win.zip) |
+| macOS | Zip | [Hoplias gui-2.0.0-alpha-mac.zip](https://github.com/RodrigoSantosRodrigues/hoplias/releases/download/v2.0.0-alpha/Hoplias%20gui-2.0.0-alpha-mac.zip) |
+| Linux | deb | [hoplias-gui_2.0.0-alpha_amd64.deb](https://github.com/RodrigoSantosRodrigues/hoplias/releases/download/v2.0.0-alpha/hoplias-gui_2.0.0-alpha_amd64.deb) |
+| Linux | tar.xz | [hoplias-gui-2.0.0-alpha.tar.xz](https://github.com/RodrigoSantosRodrigues/hoplias/releases/download/v2.0.0-alpha/hoplias-gui-2.0.0-alpha.tar.xz) |
 
 The app opens `http://127.0.0.1:3001/user/login`. Start the hoplias stack first so `hoplias-chatbot` is listening on that address.
 

@@ -10,6 +10,9 @@ certs
 ## Packages
 *.egg-info
 dist
+gui/dist_linux/
+gui/dist_win/
+gui/dist_mac/
 .tox
 .env
 .env.example
