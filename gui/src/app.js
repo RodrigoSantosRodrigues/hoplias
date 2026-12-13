@@ -8,10 +8,10 @@ function createWindow() {
     width: 1280,
     height: 800,
     webPreferences: {
-      nodeIntegration: true,
-      contextIsolation: false,
+      nodeIntegration: false,
+      contextIsolation: true,
       webSecurity: true,
-      partition: 'persist:hoplias-v1.0.0-alpha-1',
+      partition: 'persist:hoplias-v2.0.0-alpha',
       //preload: path.join(__dirname, 'preload.js')
     },
     show: false,

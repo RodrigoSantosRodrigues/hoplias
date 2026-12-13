@@ -2,7 +2,7 @@ openapi: 3.0.0
 info:
   title: Gateway API RPC Hoplias
   description: 'Api RPC to request in microsservices Hoplias.'
-  version: 1.0.0-alpha
+  version: 2.0.0-alpha
   termsOfService: 'http://localhost:8001'
   contact:
     email: rodrjuniorsantos@gmail.com

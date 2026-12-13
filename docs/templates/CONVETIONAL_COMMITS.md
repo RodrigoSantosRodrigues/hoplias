@@ -76,5 +76,5 @@ Each `FHP-XXX` represents a feature or improvement planned for a specific versio
 
 ---
 
-**Template v1.0.0 – Hoplias**  
+**Template v2.0.0 – Hoplias**  
 *Last update: DD/MM/YYYY*

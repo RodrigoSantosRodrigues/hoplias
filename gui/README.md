@@ -1,16 +1,18 @@
+# Hoplias v2.0.0 alpha
+
 ## Downloads
 
-[![Windows](https://img.shields.io/badge/Windows-Download-blue?style=for-the-badge&logo=windows)](./dist_win/Hoplias%20gui%201.0.0-alpha.exe)
-[![macOS](https://img.shields.io/badge/macOS-Download-silver?style=for-the-badge&logo=apple)](./dist_mac/Hoplias%20gui-1.0.0-alpha-mac.zip)
-[![Linux](https://img.shields.io/badge/Linux-Download-orange?style=for-the-badge&logo=linux)](./dist_linux/hoplias-gui_1.0.0-alpha_amd64.deb)
+[![Windows](https://img.shields.io/badge/Windows-Download-blue?style=for-the-badge&logo=windows)](./dist_win/Hoplias%20gui%202.0.0-alpha.exe)
+[![macOS](https://img.shields.io/badge/macOS-Download-silver?style=for-the-badge&logo=apple)](./dist_mac/Hoplias%20gui-2.0.0-alpha-mac.zip)
+[![Linux](https://img.shields.io/badge/Linux-Download-orange?style=for-the-badge&logo=linux)](./dist_linux/hoplias-gui_2.0.0-alpha_amd64.deb)
 
 | Platform | File | Download |
 | --- | --- | --- |
-| Windows | Portable exe | [Hoplias gui 1.0.0-alpha.exe](./dist_win/Hoplias%20gui%201.0.0-alpha.exe) |
-| Windows | Zip | [Hoplias gui-1.0.0-alpha-win.zip](./dist_win/Hoplias%20gui-1.0.0-alpha-win.zip) |
-| macOS | Zip | [Hoplias gui-1.0.0-alpha-mac.zip](./dist_mac/Hoplias%20gui-1.0.0-alpha-mac.zip) |
-| Linux | deb | [hoplias-gui_1.0.0-alpha_amd64.deb](./dist_linux/hoplias-gui_1.0.0-alpha_amd64.deb) |
-| Linux | tar.xz | [hoplias-gui-1.0.0-alpha.tar.xz](./dist_linux/hoplias-gui-1.0.0-alpha.tar.xz) |
+| Windows | Portable exe | [Hoplias gui 2.0.0-alpha.exe](./dist_win/Hoplias%20gui%202.0.0-alpha.exe) |
+| Windows | Zip | [Hoplias gui-2.0.0-alpha-win.zip](./dist_win/Hoplias%20gui-2.0.0-alpha-win.zip) |
+| macOS | Zip | [Hoplias gui-2.0.0-alpha-mac.zip](./dist_mac/Hoplias%20gui-2.0.0-alpha-mac.zip) |
+| Linux | deb | [hoplias-gui_2.0.0-alpha_amd64.deb](./dist_linux/hoplias-gui_2.0.0-alpha_amd64.deb) |
+| Linux | tar.xz | [hoplias-gui-2.0.0-alpha.tar.xz](./dist_linux/hoplias-gui-2.0.0-alpha.tar.xz) |
 
 The app opens `http://127.0.0.1:3001/user/login`. Start the hoplias stack first so `hoplias-chatbot` is listening on that address.
 

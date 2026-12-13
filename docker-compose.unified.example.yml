@@ -5,7 +5,7 @@ version: '3.8'
 
 services:
   hoplias-unified:
-    image: hoplias/hoplias-v1.0.0-alpha:latest
+    image: hoplias/hoplias-v2.0.0-alpha:latest
     container_name: hoplias-unified
     ports:
       - "8001:8001"  # Gateway

@@ -53,4 +53,4 @@
 
 ---
 
-**Template v1.0.0 - Hoplias**
+**Template v2.0.0 - Hoplias**

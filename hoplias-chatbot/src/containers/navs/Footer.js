@@ -28,7 +28,7 @@ const Footer = () => {
             </Colxx>
             <Colxx className="col-sm-6 d-none d-sm-block">
               <ul className="breadcrumb pt-0 pr-0 float-right">
-                <li className="breadcrumb-item mb-0">Version V1.0.0</li>
+                <li className="breadcrumb-item mb-0">Version V2.0.0</li>
               </ul>
             </Colxx>
           </Row>
