@@ -8,8 +8,8 @@ services:
     container_name: hoplias-chatbot-postgres
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: hoplias
-      POSTGRES_PASSWORD: hoplias
+      POSTGRES_USER: ${CHATBOT_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${CHATBOT_POSTGRES_PASSWORD}
       POSTGRES_DB: hoplias_chatbot
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -17,7 +17,7 @@ services:
       - custom_network
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U hoplias -d hoplias_chatbot"]
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d hoplias_chatbot"]
       interval: 5s
       timeout: 5s
       retries: 12
@@ -33,13 +33,15 @@ services:
     ports:
       - "127.0.0.1:3001:3001"
     environment:
-      POSTGRES_URL: postgres://hoplias:hoplias@hoplias-chatbot-postgres:5432/hoplias_chatbot
-      AUTH_SECRET: ${AUTH_SECRET:-hoplias-chatbot-local-secret}
+      POSTGRES_URL: postgres://${CHATBOT_POSTGRES_USER}:${CHATBOT_POSTGRES_PASSWORD}@hoplias-chatbot-postgres:5432/hoplias_chatbot
+      AUTH_SECRET: ${AUTH_SECRET}
       JWT_SIGNATURE_TOKEN: ${JWT_SIGNATURE_TOKEN}
-      HOPLIAS_API_HOST: http://hoplias-api-service:8005/api/v1
+      HOPLIAS_API_HOST: ${HOPLIAS_API_HOST:-http://hoplias-api-service:8005/api/v1}
       NEXT_PUBLIC_API_SERVICE: http://localhost:8005/api/v1
       NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       XAI_API_KEY: ${XAI_API_KEY:-${AI_GPT_API_KEY:-}}
+      BLOB_READ_WRITE_TOKEN: ${BLOB_READ_WRITE_TOKEN:-}
+      REDIS_URL: ${REDIS_URL:-redis://hoplias-redis:6379}
       AUTH_TRUST_HOST: "true"
     depends_on:
       hoplias-chatbot-postgres:
