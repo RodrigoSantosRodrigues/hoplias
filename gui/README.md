@@ -1,17 +1,22 @@
+# Hoplias v1.0.1 alpha
+
 ## Downloads
 
-[![Windows](https://img.shields.io/badge/Windows-Download-blue?style=for-the-badge&logo=windows)](./dist_win/Hoplias%20gui%20Setup%201.0.0-alpha.exe)
-[![macOS](https://img.shields.io/badge/macOS-Download-silver?style=for-the-badge&logo=apple)](./dist_mac/Hoplias%20gui-1.0.0-alpha-mac.zip)
-[![Linux](https://img.shields.io/badge/Linux-Download-orange?style=for-the-badge&logo=linux)](./dist_linux/hoplias-gui_1.0.0-alpha_amd64.AppImage)
+v1.0.1 alpha installers are attached to the GitHub release.
+
+[![Windows](https://img.shields.io/badge/Windows-Download-blue?style=for-the-badge&logo=windows)](https://github.com/RodrigoSantosRodrigues/hoplias/releases/download/v1.0.1-alpha/Hoplias%20gui%201.0.1-alpha.exe)
+[![macOS](https://img.shields.io/badge/macOS-Download-silver?style=for-the-badge&logo=apple)](https://github.com/RodrigoSantosRodrigues/hoplias/releases/download/v1.0.1-alpha/Hoplias%20gui-1.0.1-alpha-mac.zip)
+[![Linux](https://img.shields.io/badge/Linux-Download-orange?style=for-the-badge&logo=linux)](https://github.com/RodrigoSantosRodrigues/hoplias/releases/download/v1.0.1-alpha/hoplias-gui_1.0.1-alpha_amd64.deb)
 
 
 ### Specific versions
 | Plataforma     | Arquivo    | Download                                                                                    |
 |----------------|------------|---------------------------------------------------------------------------------------------|
-| Windows .exe   | Installer  | [Hoplias gui Setup 1.0.0-alpha.exe](./dist_win/Hoplias%20gui%20Setup%201.0.0-alpha.exe)   |
-| macOS  .zip    | Zip        | [Hoplias gui-1.0.0-alpha-mac.zip](./dist_mac/Hoplias%20gui-1.0.0-alpha-mac.zip)               |
-| Linux .deb     | AppImage   | [hoplias-gui_1.0.0-alpha_amd64.de](./dist_linux/hoplias-gui_1.0.0-alpha_amd64.deb)          |
-| Linux  .tar    | AppImage   | [hoplias-gui-1.0.0-alpha.tar.xz](./dist_linux/hoplias-gui-1.0.0-alpha.tar.xz)               |
+| Windows .exe   | Portable   | [Hoplias gui 1.0.1-alpha.exe](https://github.com/RodrigoSantosRodrigues/hoplias/releases/download/v1.0.1-alpha/Hoplias%20gui%201.0.1-alpha.exe) |
+| Windows .zip   | Archive    | [Hoplias gui-1.0.1-alpha-win.zip](https://github.com/RodrigoSantosRodrigues/hoplias/releases/download/v1.0.1-alpha/Hoplias%20gui-1.0.1-alpha-win.zip) |
+| macOS  .zip    | Zip        | [Hoplias gui-1.0.1-alpha-mac.zip](https://github.com/RodrigoSantosRodrigues/hoplias/releases/download/v1.0.1-alpha/Hoplias%20gui-1.0.1-alpha-mac.zip) |
+| Linux .deb     | Package    | [hoplias-gui_1.0.1-alpha_amd64.deb](https://github.com/RodrigoSantosRodrigues/hoplias/releases/download/v1.0.1-alpha/hoplias-gui_1.0.1-alpha_amd64.deb) |
+| Linux .tar.xz  | Archive    | [hoplias-gui-1.0.1-alpha.tar.xz](https://github.com/RodrigoSantosRodrigues/hoplias/releases/download/v1.0.1-alpha/hoplias-gui-1.0.1-alpha.tar.xz) |
 
 
 

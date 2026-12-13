@@ -14,7 +14,9 @@ extraResources:
   - from: public
     to: public
 win:
-  target: nsis
+  target:
+    - portable
+    - zip
   icon: public/assets/icons/icon.ico
 mac:
   target: zip

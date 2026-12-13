@@ -1,4 +1,4 @@
-FROM node:20-bullseye AS builder
+FROM node:22-bookworm AS builder
 
 # Argument for build target
 ARG BUILD_TARGET=linux
@@ -15,6 +15,7 @@ RUN apt-get update && \
     libatspi2.0-0 \
     libuuid1 \
     libsecret-1-0 \
+    fakeroot \
     && rm -rf /var/lib/apt/lists/*
 
 # Platform-specific build tools
@@ -35,10 +36,12 @@ RUN if [ "$BUILD_TARGET" = "mac" ]; then \
 
 WORKDIR /app
 
+RUN corepack enable && corepack prepare yarn@1.22.22 --activate
+
 # Cache dependencies
 COPY package.json ./
 
-RUN yarn install --frozen-lockfile --ignore-optional
+RUN yarn install --ignore-optional
 
 # Copy application code
 COPY . .
@@ -47,11 +50,11 @@ COPY . .
 RUN yarn build:${BUILD_TARGET}
 
 # Final stage
-FROM node:20-bullseye-slim
+FROM node:22-bookworm-slim
 
 WORKDIR /app
 COPY --from=builder /app/dist ./dist
 
 VOLUME /output
 
-CMD ["sh", "-c", "cp -r dist/* /output/"]
+CMD ["sh", "-c", "find dist -maxdepth 2 -type f \\( -name '*.deb' -o -name '*.tar.xz' -o -name '*.exe' -o -name '*.zip' -o -name '*.AppImage' -o -name '*.dmg' \\) -exec cp -f {} /output/ \\;"]

@@ -3,14 +3,14 @@
   "main": "src/app.js",
   "license": "CC-BY-NC-4.0",
   "author": { "name": "Rodrigo J. R. dos Santos", "email": "rodrjuniorsantos@gmail.com" },
-  "version": "v1.0.0-alpha",
+  "version": "1.0.1-alpha",
   "description": "Web Toolkit For Automated Kariotype Assembly and Chromosomal Analysis",
   "homepage": "https://github.com/RodrigoSantosRodrigues/hoplias",
   "scripts": {
     "start": "electron .",
     "build": "electron-builder -mwl",
     "build:mac": "electron-builder --mac",
-    "build:win": "electron-builder --win",
+    "build:win": "electron-builder --win portable zip",
     "build:linux": "electron-builder --linux deb tar.xz",
     "build-icons": "electron-icon-builder --input=./src/assets/hoplias-white-icon.png --output=./public/assets --flatten"
   },
@@ -37,7 +37,7 @@
       }
     ],
     "win": {
-      "target": "nsis",
+      "target": ["portable", "zip"],
       "icon": "public/assets/icons/icon.ico"
     },
     "mac": {

@@ -11,7 +11,7 @@ function createWindow() {
       nodeIntegration: true,
       contextIsolation: false,
       webSecurity: true,
-      partition: 'persist:hoplias-v1.0.0-alpha-1',
+      partition: 'persist:hoplias-v1.0.1-alpha',
       //preload: path.join(__dirname, 'preload.js')
     },
     show: false,
