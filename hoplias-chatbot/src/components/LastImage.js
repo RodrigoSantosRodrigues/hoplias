@@ -3,10 +3,11 @@ import { useIntl } from 'react-intl';
 import { Card, CardBody, CardTitle, Container, Row, Col } from "reactstrap";
 import { useSelector } from 'react-redux';
 
-const LastImage = () => {
+const LastImage = ({ text: source }) => {
     const intl = useIntl();
     const ideogramReducer = useSelector((state) => state.ideogramReducer);
-    const textData = ideogramReducer.ideogram_data ? ideogramReducer.ideogram_data.text_gff : "";
+    const stored = ideogramReducer.ideogram_data ? ideogramReducer.ideogram_data.text_gff : "";
+    const textData = source != null ? source : stored;
     const text = (id, fallback) => intl.messages[id] || fallback;
 
     const handleDownload = () => {

@@ -16,6 +16,11 @@ import { isDarkTheme } from '../../../../helpers/Utils';
 
 const Invoice = ({ match }) => {
   const intl = useIntl();
+  const reportHost = typeof window !== 'undefined' ? window.location.host : '';
+  const reportLabel = String(intl.messages['kariotype.report-label'] || 'Report created on {host}')
+    .replaceAll('{host}', reportHost)
+    .replace(/hoplias\.com/gi, reportHost)
+    .replace('हॉपलियास.कॉम', reportHost);
 
   const query = new URLSearchParams(window.location.search);
 
@@ -183,7 +188,7 @@ const Invoice = ({ match }) => {
                 </div>
                 <div className="border-bottom pt-3 mb-5" />
                 <p className="text-muted text-small text-center">
-                  {intl.messages['kariotype.report-label']}.{' '}
+                  {reportLabel}.{' '}
                 </p>
               </div>
             </CardBody>
@@ -218,7 +223,7 @@ const Invoice = ({ match }) => {
                 </div>
                 <div className="border-bottom pt-3 mb-5" />
                 <p className="text-muted text-small text-center">
-                  {intl.messages['kariotype.report-label']}.{' '}
+                  {reportLabel}.{' '}
                 </p>
               </div>
             </CardBody>
@@ -247,7 +252,7 @@ const Invoice = ({ match }) => {
                 </div>
                 <div className="border-bottom pt-3 mb-5" />
                 <p className="text-muted text-small text-center">
-                  {intl.messages['kariotype.report-label']}.{' '}
+                  {reportLabel}.{' '}
                 </p>
               </div>
             </CardBody>
@@ -300,7 +305,7 @@ const Invoice = ({ match }) => {
               <div className="d-flex flex-column">
                 <div className="border-bottom pt-3 mb-5" />
                 <p className="text-muted text-small text-center">
-                  {intl.messages['kariotype.report-label']}.{' '}
+                  {reportLabel}.{' '}
                 </p>
               </div>
             </CardBody>

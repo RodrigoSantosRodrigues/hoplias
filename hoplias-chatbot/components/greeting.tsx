@@ -1,6 +1,14 @@
+'use client';
+
 import { motion } from 'framer-motion';
+import { useIntl } from 'react-intl';
+import { intlText } from '@/lib/intl-text';
 
 export const Greeting = () => {
+  const intl = useIntl();
+  const text = (id: string, fallback: string) =>
+    intlText(intl.messages, id, fallback);
+
   return (
     <div
       key="overview"
@@ -13,7 +21,7 @@ export const Greeting = () => {
         transition={{ delay: 0.5 }}
         className="text-2xl font-semibold"
       >
-        Hello there!
+        {text('chat.greeting', 'Hello there!')}
       </motion.div>
       <motion.div
         initial={{ opacity: 0, y: 10 }}
@@ -22,7 +30,7 @@ export const Greeting = () => {
         transition={{ delay: 0.6 }}
         className="text-2xl text-zinc-500"
       >
-        How can I help you today?
+        {text('chat.greeting-detail', 'How can I help you today?')}
       </motion.div>
     </div>
   );

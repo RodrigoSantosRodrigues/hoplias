@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { User } from 'next-auth';
 import { usePathname, useRouter } from 'next/navigation';
 import { useDispatch, useSelector } from 'react-redux';
@@ -43,6 +43,7 @@ import iconOrangeBlue2 from '../public/images/orangle-blue2.png';
 import { clearSession } from '@/src/next/session';
 import { changeLocale } from '../src/redux/settings/actions';
 import { localeOptions } from '../src/constants/defaultValues';
+import { setDirection } from '../src/helpers/Utils';
 
 const analysisItems = [
   { href: '/analysis/editor', label: 'menu.mount-kariotype', icon: CropIcon },
@@ -79,6 +80,13 @@ export function AppSidebar({
   const darkMode = (resolvedTheme || theme) === 'dark';
   const locale = useSelector((state: { settings?: { locale?: string } }) => state.settings?.locale || 'en');
   const [confirmLogout, setConfirmLogout] = useState(false);
+
+  useEffect(() => {
+    const next = localeOptions.find((item) => item.id === locale);
+    const direction = next?.direction === 'rtl' ? 'rtl' : 'ltr';
+    setDirection(direction);
+    document.documentElement.setAttribute('dir', direction);
+  }, [locale]);
   const text = (id: string, fallback: string) => intl.messages[id] || fallback;
 
   function logout() {

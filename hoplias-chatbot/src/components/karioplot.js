@@ -2870,16 +2870,39 @@ import * as mpld3 from 'mpld3';
 //     ]
 // }
 
+function fittedFigure(figure, width) {
+    const baseWidth = Number(figure.width) || width;
+    const baseHeight = Number(figure.height) || 400;
+    const height = Math.max(240, Math.min(520, Math.round(baseHeight * (width / baseWidth))));
+    return { ...figure, width, height };
+}
+
 const Karioplot = (props) => {
     const plotRef = useRef(null);
     const plotId = "karioplot-figure";
 
     useEffect(() => {
-        if (!plotRef.current || !props.karioplot) return;
-        plotRef.current.innerHTML = '';
-        mpld3.draw_figure(plotId, props.karioplot);
+        const node = plotRef.current;
+        if (!node) return undefined;
+        let frame = 0;
+        const draw = () => {
+            if (!props.karioplot) return;
+            const width = Math.floor(node.clientWidth);
+            if (width < 80) return;
+            node.innerHTML = '';
+            mpld3.draw_figure(plotId, fittedFigure(props.karioplot, width));
+        };
+        frame = window.requestAnimationFrame(draw);
+        const observer = new ResizeObserver(() => {
+            window.cancelAnimationFrame(frame);
+            frame = window.requestAnimationFrame(draw);
+        });
+        observer.observe(node);
+        return () => {
+            window.cancelAnimationFrame(frame);
+            observer.disconnect();
+        };
     }, [props.karioplot]);
-    
 
     return <div id={plotId} ref={plotRef}></div>;
 };

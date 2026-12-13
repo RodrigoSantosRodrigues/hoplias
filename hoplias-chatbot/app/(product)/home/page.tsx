@@ -4,8 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useDispatch } from 'react-redux';
 import { useIntl } from 'react-intl';
-import { Button } from '@/components/ui/button';
-import GlideComponent from '../../../src/components/carousel/GlideComponent';
+import { ArrowRight, ChevronLeft, ChevronRight, ImagePlus, Microscope, Upload } from 'lucide-react';
 import { convertImage, getBySearch } from '../../../src/services/kariotype-service';
 import { isAcceptedFileType } from '../../../src/helpers/Utils';
 import { workArea } from '../../../src/constants/defaultValues';
@@ -100,6 +99,20 @@ function drawPreview(canvas, dataURL) {
   image.src = dataURL;
 }
 
+function pageSizeForWidth(width) {
+  if (width < 700) return 1;
+  if (width < 1100) return 2;
+  if (width < 1600) return 3;
+  return 4;
+}
+
+function statusTone(status) {
+  if (status === 'CLASSIFIED_CHROMOSOMES' || status === 'COMPLETED' || status === 'IDEOGRAM_BUILDED') return 'ok';
+  if (status === 'CENTROMERE_LOCALIZED' || status === 'SEGMENTED_CHROMOSOMES') return 'info';
+  if (status === 'CANCELED') return 'bad';
+  return '';
+}
+
 export default function HomePage() {
   const intl = useIntl();
   const router = useRouter();
@@ -108,32 +121,79 @@ export default function HomePage() {
   const canvasRef = useRef(null);
   const [file, setFile] = useState(null);
   const [items, setItems] = useState([]);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(2);
+  const [totalPages, setTotalPages] = useState(1);
   const [loaded, setLoaded] = useState(false);
   const [pending, setPending] = useState(false);
+  const [dragOver, setDragOver] = useState(false);
   const [error, setError] = useState('');
 
+  const text = (id, fallback) => intl.messages[id] || fallback;
+
   useEffect(() => {
-    getBySearch(8, { column: '-created_at' }, 1, '')
-      .then((response) => setItems(response.data?.items || []))
-      .catch(() => setItems([]))
-      .finally(() => setLoaded(true));
+    const apply = () => {
+      const nextSize = pageSizeForWidth(window.innerWidth);
+      setPageSize((current) => {
+        if (current !== nextSize) setPage(1);
+        return nextSize;
+      });
+    };
+    apply();
+    window.addEventListener('resize', apply);
+    return () => window.removeEventListener('resize', apply);
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoaded(false);
+    getBySearch(pageSize, { column: '-created_at' }, page, '')
+      .then((response) => {
+        if (cancelled) return;
+        const data = response.data || {};
+        const nextItems = data.items || [];
+        const size = Number(data.page_size) || pageSize;
+        const total = Number(data.total);
+        setItems(nextItems);
+        setTotalPages(Number.isFinite(total) ? Math.max(1, Math.ceil(total / size)) : (nextItems.length < size ? page : page + 1));
+      })
+      .catch(() => {
+        if (!cancelled) setItems([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoaded(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [page, pageSize]);
 
   useEffect(() => {
     drawPreview(canvasRef.current, file?.dataURL);
   }, [file]);
 
-  async function onFile(event) {
-    const selected = event.target.files && event.target.files[0];
-    event.target.value = '';
+  async function acceptFile(selected) {
     if (!selected) return;
     setError('');
     try {
       setFile(await previewFile(selected));
     } catch (previewError) {
       setFile(null);
-      setError(intl.messages['home.upload-failed'] || 'Upload failed');
+      setError(text('home.upload-failed', 'Upload failed'));
     }
+  }
+
+  async function onFile(event) {
+    const selected = event.target.files && event.target.files[0];
+    event.target.value = '';
+    await acceptFile(selected);
+  }
+
+  function onDrop(event) {
+    event.preventDefault();
+    setDragOver(false);
+    const selected = event.dataTransfer.files && event.dataTransfer.files[0];
+    acceptFile(selected);
   }
 
   async function continueUpload() {
@@ -156,20 +216,35 @@ export default function HomePage() {
       });
       router.push('/analysis/editor');
     } catch (uploadError) {
-      setError(uploadError?.response?.data?.message || intl.messages['home.upload-failed'] || 'Upload failed');
+      setError(uploadError?.response?.data?.message || text('home.upload-failed', 'Upload failed'));
     } finally {
       setPending(false);
     }
   }
 
-  const text = (id, fallback) => intl.messages[id] || fallback;
+  function openPicker() {
+    if (inputRef.current) inputRef.current.click();
+  }
 
   return (
-    <main>
-      <h1>{text('menu.init', 'Start')}</h1>
-      <p className="muted">{text('portal.upload-image', 'Chromosomal analysis. Upload a file to continue.')}</p>
-      <div className="card upload-card">
-        <div className="drop">
+    <main className="science-screen">
+      <section className="card upload-panel">
+        <div className="panel-title">
+          <Upload size={18} />
+          <div>
+            <h1>{text('home.upload-title', 'Upload Metaphase Image')}</h1>
+            <p className="muted">{text('portal.upload-image', 'Chromosomal analysis. Upload a file to continue.')}</p>
+          </div>
+        </div>
+        <div
+          className={`dropzone ${dragOver ? 'is-over' : ''}`}
+          onDragOver={(event) => {
+            event.preventDefault();
+            setDragOver(true);
+          }}
+          onDragLeave={() => setDragOver(false)}
+          onDrop={onDrop}
+        >
           <input
             ref={inputRef}
             className="file-input"
@@ -178,64 +253,71 @@ export default function HomePage() {
             onChange={onFile}
           />
           {!file && (
-            <Button type="button" onClick={() => inputRef.current && inputRef.current.click()}>
-              {text('home.choose-file', 'Choose file')}
-            </Button>
+            <>
+              <ImagePlus size={28} />
+              <strong>{text('home.drag-title', 'Drag and drop your image')}</strong>
+              <span className="muted">{text('home.file-types', 'PNG, JPG, TIFF')}</span>
+              <button type="button" className="btn" onClick={openPicker}>
+                {text('home.choose-file', 'Choose File')}
+              </button>
+            </>
           )}
           {file && (
-            <button type="button" className="preview-button" onClick={() => inputRef.current && inputRef.current.click()}>
+            <button type="button" className="preview-button" onClick={openPicker}>
               <canvas ref={canvasRef} className="preview-canvas" />
             </button>
           )}
-          <span className="muted">{file ? file.name : text('home.drop-hint', 'PNG, JPG, TIFF and microscope images')}</span>
         </div>
         <div className="upload-actions">
-          {file && (
-            <Button type="button" variant="outline" onClick={() => inputRef.current && inputRef.current.click()}>
-              {text('home.choose-file', 'Choose file')}
-            </Button>
-          )}
+          {file && <span className="muted">{file.name}</span>}
           <button className="btn" type="button" disabled={!file || pending} onClick={continueUpload}>
             {text('portal.button-upload', 'Continue')}
           </button>
         </div>
         {error && <p className="error">{error}</p>}
-      </div>
+      </section>
 
       <section className="analysis-slider">
-        <h2>{text('carousel.title-folder', 'Last updated metaphases')}</h2>
+        <div className="section-head">
+          <h2>{text('carousel.title-folder', 'Last updated metaphases')}</h2>
+          <div className="pager">
+            <button type="button" className="btn ghost" onClick={() => router.push('/analysis/list-kariotype')}>
+              {text('home.view-all', 'View all')}
+              <ArrowRight size={16} />
+            </button>
+            <button type="button" className="btn ghost" aria-label={text('pages.previous', 'Previous')} disabled={page <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))}>
+              <ChevronLeft size={16} />
+            </button>
+            <span>{page}/{totalPages}</span>
+            <button type="button" className="btn ghost" aria-label={text('pages.next', 'Next')} disabled={page >= totalPages} onClick={() => setPage((current) => current + 1)}>
+              <ChevronRight size={16} />
+            </button>
+          </div>
+        </div>
         {loaded && items.length === 0 && <p className="muted">{text('portal.no-items', 'No analyses created yet!')}</p>}
         {items.length > 0 && (
-          <GlideComponent
-            settings={{
-              gap: 16,
-              perView: 4,
-              type: 'carousel',
-              autoplay: 10000,
-              breakpoints: {
-                700: { perView: 1 },
-                1100: { perView: 2 },
-                1600: { perView: 3 },
-              },
-            }}
-          >
+          <div className="meta-grid">
             {items.map((item) => {
               const id = item.id || item._id;
               const statusKey = STATUS_KEYS[item.status];
               return (
-                <div key={id}>
-                  <button type="button" className="card analysis-card" onClick={() => router.push(`/analysis/editor?e=${id}`)}>
-                    {item.base64 && <img src={item.base64} alt="" />}
-                    <strong>{item.name}</strong>
-                    <span className="muted">{statusKey ? text(statusKey, item.status) : item.status}</span>
-                    {item.modified_at && (
-                      <span className="muted">{new Date(item.modified_at).toLocaleString()}</span>
-                    )}
-                  </button>
-                </div>
+                <button key={id} type="button" className="meta-card" onClick={() => router.push(`/analysis/editor?e=${id}`)}>
+                  <span className="meta-thumb">
+                    {item.base64 ? <img src={item.base64} alt="" /> : <Microscope size={28} />}
+                  </span>
+                  <strong>{item.name}</strong>
+                  {item.status && (
+                    <span className={`status-badge ${statusTone(item.status)}`}>
+                      {statusKey ? text(statusKey, item.status) : item.status}
+                    </span>
+                  )}
+                  {item.modified_at && (
+                    <span className="muted">{new Date(item.modified_at).toLocaleString()}</span>
+                  )}
+                </button>
               );
             })}
-          </GlideComponent>
+          </div>
         )}
       </section>
     </main>

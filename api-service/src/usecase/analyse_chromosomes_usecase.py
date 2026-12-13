@@ -1,5 +1,6 @@
 import uuid
 import logging
+import datetime
 from fastapi import Request
 from motor.motor_asyncio import AsyncIOMotorCollection
 from typing import Dict
@@ -400,14 +401,22 @@ class AnalyseChromosomes:
       if not self.properties.id:
         created_ideogram = await self.ideogram_repository.create(
             IdeogramModel(
+                name=f"Ideogram {datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M')}"[:100],
+                description='',
                 kariotype_id=None,
                 text_gff=self.chromosomes.get('text_file'),
                 citogenetic_view=response.get('karioplot'),
                 citogenomic_view=response.get('detail_plot'),
-                user_id = self.user_id if not self.team_id else None,
-                team_id = self.team_id if self.team_id else None
+                categories=[],
+                user_id=self.__auth,
+                team_id=self.team_id if self.team_id else self.__auth,
             )
         )
+        if not created_ideogram:
+          return {
+            'success': False,
+            'message': MessagesEnum.ERROR_IN_REQUEST_GATEWAY
+          }
         response['ideogram'] = {**created_ideogram, "id": str(created_ideogram.get('_id'))}
 
       if self.properties.id:

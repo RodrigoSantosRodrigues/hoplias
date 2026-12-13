@@ -10,6 +10,8 @@ import { Button } from '@/components/ui/button';
 import { PlusIcon, VercelIcon } from './icons';
 import { useSidebar } from './ui/sidebar';
 import { memo } from 'react';
+import { useIntl } from 'react-intl';
+import { intlText } from '@/lib/intl-text';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import { type VisibilityType, VisibilitySelector } from './visibility-selector';
 import type { Session } from 'next-auth';
@@ -29,6 +31,8 @@ function PureChatHeader({
 }) {
   const router = useRouter();
   const { open } = useSidebar();
+  const intl = useIntl();
+  const newChat = intlText(intl.messages, 'chrome.new-chat', 'New Chat');
 
   const { width: windowWidth } = useWindowSize();
 
@@ -48,10 +52,10 @@ function PureChatHeader({
               }}
             >
               <PlusIcon />
-              <span className="md:sr-only">New Chat</span>
+              <span className="md:sr-only">{newChat}</span>
             </Button>
           </TooltipTrigger>
-          <TooltipContent>New Chat</TooltipContent>
+          <TooltipContent>{newChat}</TooltipContent>
         </Tooltip>
       )}
 

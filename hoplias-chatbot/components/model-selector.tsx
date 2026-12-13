@@ -13,9 +13,22 @@ import {
 import { chatModels } from '@/lib/ai/models';
 import { cn } from '@/lib/utils';
 
+import { useIntl } from 'react-intl';
 import { CheckCircleFillIcon, ChevronDownIcon } from './icons';
 import { entitlementsByUserType } from '@/lib/ai/entitlements';
+import { intlText } from '@/lib/intl-text';
 import type { Session } from 'next-auth';
+
+const modelCopy: Record<string, { name: string; detail: string }> = {
+  'chat-model': {
+    name: 'chat.model.chat',
+    detail: 'chat.model.chat-detail',
+  },
+  'chat-model-reasoning': {
+    name: 'chat.model.reasoning',
+    detail: 'chat.model.reasoning-detail',
+  },
+};
 
 export function ModelSelector({
   session,
@@ -28,6 +41,9 @@ export function ModelSelector({
   const [open, setOpen] = useState(false);
   const [optimisticModelId, setOptimisticModelId] =
     useOptimistic(selectedModelId);
+  const intl = useIntl();
+  const text = (id: string, fallback: string) =>
+    intlText(intl.messages, id, fallback);
 
   const userType = session.user.type;
   const { availableChatModelIds } = entitlementsByUserType[userType];
@@ -58,7 +74,12 @@ export function ModelSelector({
           variant="outline"
           className="md:px-2 md:h-[34px]"
         >
-          {selectedChatModel?.name}
+          {selectedChatModel
+            ? text(
+                modelCopy[selectedChatModel.id]?.name || 'chat.model.chat',
+                selectedChatModel.name,
+              )
+            : null}
           <ChevronDownIcon />
         </Button>
       </DropdownMenuTrigger>
@@ -86,9 +107,14 @@ export function ModelSelector({
                 className="gap-4 group/item flex flex-row justify-between items-center w-full"
               >
                 <div className="flex flex-col gap-1 items-start">
-                  <div>{chatModel.name}</div>
+                  <div>
+                    {text(modelCopy[id]?.name || 'chat.model.chat', chatModel.name)}
+                  </div>
                   <div className="text-xs text-muted-foreground">
-                    {chatModel.description}
+                    {text(
+                      modelCopy[id]?.detail || 'chat.model.chat-detail',
+                      chatModel.description,
+                    )}
                   </div>
                 </div>
 

@@ -26,6 +26,8 @@ import type { Chat } from '@/lib/db/schema';
 import { fetcher } from '@/lib/utils';
 import { ChatItem } from './sidebar-history-item';
 import useSWRInfinite from 'swr/infinite';
+import { useIntl } from 'react-intl';
+import { intlText } from '@/lib/intl-text';
 import { LoaderIcon } from './icons';
 
 type GroupedChats = {
@@ -108,6 +110,9 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
   });
 
   const router = useRouter();
+  const intl = useIntl();
+  const text = (id: string, fallback: string) =>
+    intlText(intl.messages, id, fallback);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
@@ -128,7 +133,7 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
     });
 
     toast.promise(deletePromise, {
-      loading: 'Deleting chat...',
+      loading: text('chat.deleting', 'Deleting chat...'),
       success: () => {
         mutate((chatHistories) => {
           if (chatHistories) {
@@ -139,9 +144,9 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
           }
         });
 
-        return 'Chat deleted successfully';
+        return text('chat.deleted', 'Chat deleted successfully');
       },
-      error: 'Failed to delete chat',
+      error: text('chat.delete-failed', 'Failed to delete chat'),
     });
 
     setShowDeleteDialog(false);
@@ -156,7 +161,7 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
       <SidebarGroup>
         <SidebarGroupContent>
           <div className="px-2 text-zinc-500 w-full flex flex-row justify-center items-center text-sm gap-2">
-            Login to save and revisit previous chats!
+            {text('chat.history.login', 'Login to save and revisit previous chats!')}
           </div>
         </SidebarGroupContent>
       </SidebarGroup>
@@ -167,7 +172,7 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
     return (
       <SidebarGroup>
         <div className="px-2 py-1 text-xs text-sidebar-foreground/50">
-          Today
+          {text('chat.history.today', 'Today')}
         </div>
         <SidebarGroupContent>
           <div className="flex flex-col">
@@ -197,7 +202,10 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
       <SidebarGroup>
         <SidebarGroupContent>
           <div className="px-2 text-zinc-500 w-full flex flex-row justify-center items-center text-sm gap-2">
-            Your conversations will appear here once you start chatting!
+            {text(
+              'chat.history.empty',
+              'Your conversations will appear here once you start chatting!',
+            )}
           </div>
         </SidebarGroupContent>
       </SidebarGroup>
@@ -222,7 +230,7 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
                     {groupedChats.today.length > 0 && (
                       <div>
                         <div className="px-2 py-1 text-xs text-sidebar-foreground/50">
-                          Today
+                          {text('chat.history.today', 'Today')}
                         </div>
                         {groupedChats.today.map((chat) => (
                           <ChatItem
@@ -242,7 +250,7 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
                     {groupedChats.yesterday.length > 0 && (
                       <div>
                         <div className="px-2 py-1 text-xs text-sidebar-foreground/50">
-                          Yesterday
+                          {text('chat.history.yesterday', 'Yesterday')}
                         </div>
                         {groupedChats.yesterday.map((chat) => (
                           <ChatItem
@@ -262,7 +270,7 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
                     {groupedChats.lastWeek.length > 0 && (
                       <div>
                         <div className="px-2 py-1 text-xs text-sidebar-foreground/50">
-                          Last 7 days
+                          {text('chat.history.last-week', 'Last 7 days')}
                         </div>
                         {groupedChats.lastWeek.map((chat) => (
                           <ChatItem
@@ -282,7 +290,7 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
                     {groupedChats.lastMonth.length > 0 && (
                       <div>
                         <div className="px-2 py-1 text-xs text-sidebar-foreground/50">
-                          Last 30 days
+                          {text('chat.history.last-month', 'Last 30 days')}
                         </div>
                         {groupedChats.lastMonth.map((chat) => (
                           <ChatItem
@@ -302,7 +310,7 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
                     {groupedChats.older.length > 0 && (
                       <div>
                         <div className="px-2 py-1 text-xs text-sidebar-foreground/50">
-                          Older than last month
+                          {text('chat.history.older', 'Older than last month')}
                         </div>
                         {groupedChats.older.map((chat) => (
                           <ChatItem
@@ -333,14 +341,17 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
 
           {hasReachedEnd ? (
             <div className="px-2 text-zinc-500 w-full flex flex-row justify-center items-center text-sm gap-2 mt-8">
-              You have reached the end of your chat history.
+              {text(
+                'chat.history.end',
+                'You have reached the end of your chat history.',
+              )}
             </div>
           ) : (
             <div className="p-2 text-zinc-500 dark:text-zinc-400 flex flex-row gap-2 items-center mt-8">
               <div className="animate-spin">
                 <LoaderIcon />
               </div>
-              <div>Loading Chats...</div>
+              <div>{text('chat.history.loading', 'Loading Chats...')}</div>
             </div>
           )}
         </SidebarGroupContent>
@@ -349,16 +360,22 @@ export function SidebarHistory({ user }: { user: User | undefined }) {
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogTitle>
+              {text('chat.delete-title', 'Are you absolutely sure?')}
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete your
-              chat and remove it from our servers.
+              {text(
+                'chat.delete-detail',
+                'This action cannot be undone. This will permanently delete your chat and remove it from our servers.',
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>
+              {text('chrome.cancel', 'Cancel')}
+            </AlertDialogCancel>
             <AlertDialogAction onClick={handleDelete}>
-              Continue
+              {text('chat.delete-confirm', 'Continue')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

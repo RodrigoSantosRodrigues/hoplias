@@ -25,6 +25,8 @@ import equal from 'fast-deep-equal';
 import type { UseChatHelpers } from '@ai-sdk/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowDown } from 'lucide-react';
+import { useIntl } from 'react-intl';
+import { intlText } from '@/lib/intl-text';
 import { useScrollToBottom } from '@/hooks/use-scroll-to-bottom';
 import type { VisibilityType } from './visibility-selector';
 import type { Attachment, ChatMessage } from '@/lib/types';
@@ -58,6 +60,7 @@ function PureMultimodalInput({
 }) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { width } = useWindowSize();
+  const intl = useIntl();
 
   useEffect(() => {
     if (textareaRef.current) {
@@ -279,7 +282,7 @@ function PureMultimodalInput({
       <Textarea
         data-testid="multimodal-input"
         ref={textareaRef}
-        placeholder="Send a message..."
+        placeholder={intlText(intl.messages, 'chat.placeholder', 'Send a message...')}
         value={input}
         onChange={handleInput}
         className={cx(

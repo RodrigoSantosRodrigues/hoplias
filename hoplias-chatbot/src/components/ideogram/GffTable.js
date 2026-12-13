@@ -1,13 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useIntl } from 'react-intl';
+import { Trash2 } from 'lucide-react';
 import { ideogram } from '../../services/kariogram-service';
+import {
+  GFF_COLORS,
+  formatMeasure,
+  parseDataFile,
+  parseTextGff,
+  serializeTextGff,
+} from './parseDataFile';
 
-export const GFF_COLORS = [
-  'gray', 'black', 'white', 'blue', 'pink', 'orange', 'red', 'green', 'gold',
-  'purple', 'teal', 'silver', 'lightgray', 'darkred', 'slateblue', 'royalblue',
-  'skyblue', 'lime', 'darkgreen', 'wheat', 'mediumpurple', 'darkorchid', 'lightpink',
-];
+export { GFF_COLORS, formatMeasure, parseDataFile, parseTextGff, serializeTextGff };
 
 const FIELDS = [
   { key: 'chrom', label: 'ideogram.column.chrom' },
@@ -17,32 +21,23 @@ const FIELDS = [
   { key: 'color', label: 'ideogram.column.color' },
 ];
 
-export function parseTextGff(text) {
-  return String(text || '')
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter((line) => line && !line.startsWith('#'))
-    .map((line) => line.split(/\s+/))
-    .filter((parts) => parts.length >= 5)
-    .map((parts) => ({
-      chrom: parts[0],
-      chromStart: parts[1],
-      chromEnd: parts[2],
-      type: parts[3],
-      color: parts.slice(4).join(''),
-    }));
-}
-
-export function serializeTextGff(rows) {
-  const header = '#chrom\tchromStart\tchromEnd\ttype\tcolor';
-  const body = rows
-    .map((row) => [row.chrom, row.chromStart, row.chromEnd, row.type, row.color].join('\t'))
-    .join('\n');
-  return body ? `${header}\n${body}\n` : `${header}\n`;
-}
-
 function complete(rows) {
-  return rows.length > 0 && rows.every((row) => row.chrom && row.chromStart !== '' && row.chromEnd !== '' && row.type && row.color);
+  return rows.length > 0 && rows.every((row) => {
+    const start = Number(row.chromStart);
+    const end = Number(row.chromEnd);
+    return row.chrom && row.chromStart !== '' && row.chromEnd !== '' && end > start && row.type && row.color;
+  });
+}
+
+function typeKind(type) {
+  const value = String(type || '').toLowerCase();
+  if (value.includes('centrom')) return 'centromere';
+  if (value === 'marker') return 'marker';
+  return 'other';
+}
+
+function rowHasContent(row) {
+  return Boolean(row.chrom || (row.chromStart && row.chromStart !== '0') || (row.chromEnd && row.chromEnd !== '0') || (row.type && row.type !== 'marker'));
 }
 
 export default function GffTable({
@@ -59,13 +54,21 @@ export default function GffTable({
   const [edit, setEdit] = useState(null);
   const timer = useRef(null);
   const incoming = useRef(text || '');
+  const cancelRef = useRef(false);
+  const fileRef = useRef(null);
   const textOf = (id, fallback) => intl.messages[id] || fallback;
 
   useEffect(() => {
-    if ((text || '') === incoming.current || edit) return;
     incoming.current = text || '';
     setRows(parseTextGff(text));
-  }, [text, edit]);
+    setEdit(null);
+  }, [recordId]);
+
+  useEffect(() => {
+    if ((text || '') === incoming.current) return;
+    incoming.current = text || '';
+    setRows(parseTextGff(text));
+  }, [text]);
 
   useEffect(() => () => {
     if (timer.current) clearTimeout(timer.current);
@@ -91,10 +94,9 @@ export default function GffTable({
     }, 400);
   }
 
-  const cancelRef = useRef(false);
-
   function commit(index, field, value) {
-    const next = rows.map((row, rowIndex) => (rowIndex === index ? { ...row, [field]: value } : row));
+    const nextValue = field === 'chromStart' || field === 'chromEnd' ? formatMeasure(value) : value;
+    const next = rows.map((row, rowIndex) => (rowIndex === index ? { ...row, [field]: nextValue } : row));
     setRows(next);
     setEdit(null);
     schedule(next);
@@ -104,97 +106,171 @@ export default function GffTable({
     setRows([...rows, { chrom: '', chromStart: '0', chromEnd: '0', type: 'marker', color: 'gray' }]);
   }
 
+  function importFile(event) {
+    const file = event.target.files && event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const next = parseDataFile(String(reader.result || ''));
+      if (!next.length) {
+        onError(textOf('ideogram.import-empty', 'No chromosome rows found in this file.'));
+        return;
+      }
+      setRows(next);
+      setEdit(null);
+      schedule(next);
+    };
+    reader.readAsText(file);
+  }
+
   function removeRow(index) {
+    const row = rows[index];
+    if (row && rowHasContent(row) && !window.confirm(textOf('ideogram.remove-confirm', 'Remove this row?'))) return;
     const next = rows.filter((_, rowIndex) => rowIndex !== index);
     setRows(next);
     setEdit(null);
     schedule(next);
   }
 
+  const chromosomes = new Set(rows.map((row) => row.chrom).filter(Boolean)).size;
+
   return (
     <div>
-      <div className="upload-actions">
-        <button type="button" className="btn ghost" onClick={addRow}>
+      <div className="gff-stats">
+        <div className="stat-tile">
+          <small className="muted">{textOf('ideogram.chromosomes', 'Chromosomes')}</small>
+          <span>{chromosomes}</span>
+        </div>
+        <div className="stat-tile">
+          <small className="muted">{textOf('ideogram.segments', 'Segments')}</small>
+          <span>{rows.length}</span>
+        </div>
+        <div className="stat-tile">
+          <small className="muted">{textOf('ideogram.unit', 'Unit')}</small>
+          <span className="unit-value">{textOf('ideogram.label-format-dec', 'μm')}</span>
+        </div>
+      </div>
+      <div className="gff-toolbar">
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".txt,.tsv,.csv,.gff,.bed,text/plain"
+          hidden
+          onChange={importFile}
+        />
+        <button type="button" className="btn ghost" onClick={() => fileRef.current && fileRef.current.click()}>
+          {textOf('ideogram.import-data', 'Import data')}
+        </button>
+        <button type="button" className="btn" onClick={addRow}>
           {textOf('ideogram.add-row', 'Add row')}
         </button>
       </div>
-      <table className="gff-table">
-        <thead>
-          <tr>
-            {FIELDS.map((field) => (
-              <th key={field.key}>{textOf(field.label, field.key)}</th>
-            ))}
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, index) => (
-            <tr key={`${row.chrom}-${index}`}>
-              {FIELDS.map((field) => {
-                const active = edit && edit.index === index && edit.field === field.key;
-                return (
-                  <td key={field.key} onClick={() => setEdit({ index, field: field.key, value: row[field.key] })}>
-                    {active ? (
-                      field.key === 'color' ? (
-                        <select
-                          autoFocus
-                          value={edit.value}
-                          onChange={(event) => setEdit({ ...edit, value: event.target.value })}
-                          onBlur={() => {
-                            if (cancelRef.current) {
-                              cancelRef.current = false;
-                              return;
-                            }
-                            commit(index, field.key, edit.value);
-                          }}
-                          onKeyDown={(event) => {
-                            if (event.key === 'Enter') commit(index, field.key, edit.value);
-                            if (event.key === 'Escape') {
-                              cancelRef.current = true;
-                              setEdit(null);
-                            }
-                          }}
-                        >
-                          { (GFF_COLORS.includes(edit.value) ? GFF_COLORS : [edit.value, ...GFF_COLORS]).map((color) => (
-                            <option key={color} value={color}>{color}</option>
-                          ))}
-                        </select>
-                      ) : (
-                        <input
-                          autoFocus
-                          value={edit.value}
-                          onChange={(event) => setEdit({ ...edit, value: event.target.value })}
-                          onBlur={() => {
-                            if (cancelRef.current) {
-                              cancelRef.current = false;
-                              return;
-                            }
-                            commit(index, field.key, edit.value);
-                          }}
-                          onKeyDown={(event) => {
-                            if (event.key === 'Enter') event.currentTarget.blur();
-                            if (event.key === 'Escape') {
-                              cancelRef.current = true;
-                              setEdit(null);
-                            }
-                          }}
-                        />
-                      )
-                    ) : (
-                      row[field.key]
-                    )}
-                  </td>
-                );
-              })}
-              <td>
-                <button type="button" className="btn ghost" onClick={() => removeRow(index)}>
-                  {textOf('ideogram.remove-row', 'Remove')}
-                </button>
-              </td>
+      <div className="gff-scroll">
+        <table className="gff-table">
+          <thead>
+            <tr>
+              {FIELDS.map((field) => (
+                <th key={field.key} className={field.key === 'chromStart' || field.key === 'chromEnd' ? 'num' : undefined}>
+                  {textOf(field.label, field.key)}
+                </th>
+              ))}
+              <th />
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((row, index) => (
+              <tr key={`${row.chrom}-${row.chromStart}-${index}`}>
+                {FIELDS.map((field) => {
+                  const active = edit && edit.index === index && edit.field === field.key;
+                  const numeric = field.key === 'chromStart' || field.key === 'chromEnd';
+                  return (
+                    <td
+                      key={field.key}
+                      className={numeric ? 'num' : undefined}
+                      onClick={() => {
+                        if (edit && edit.index === index && edit.field === field.key) return;
+                        setEdit({ index, field: field.key, value: row[field.key] });
+                      }}
+                    >
+                      {active ? (
+                        field.key === 'color' ? (
+                          <select
+                            autoFocus
+                            value={edit.value}
+                            onChange={(event) => setEdit({ ...edit, value: event.target.value })}
+                            onBlur={() => {
+                              if (cancelRef.current) {
+                                cancelRef.current = false;
+                                return;
+                              }
+                              commit(index, field.key, edit.value);
+                            }}
+                            onKeyDown={(event) => {
+                              if (event.key === 'Enter') commit(index, field.key, edit.value);
+                              if (event.key === 'Escape') {
+                                cancelRef.current = true;
+                                setEdit(null);
+                              }
+                            }}
+                          >
+                            {(GFF_COLORS.includes(edit.value) ? GFF_COLORS : [edit.value, ...GFF_COLORS]).map((color) => (
+                              <option key={color} value={color}>{color}</option>
+                            ))}
+                          </select>
+                        ) : (
+                          <input
+                            autoFocus
+                            inputMode={numeric ? 'decimal' : 'text'}
+                            value={edit.value}
+                            onChange={(event) => setEdit({ ...edit, value: event.target.value })}
+                            onBlur={() => {
+                              if (cancelRef.current) {
+                                cancelRef.current = false;
+                                return;
+                              }
+                              commit(index, field.key, edit.value);
+                            }}
+                            onKeyDown={(event) => {
+                              if (event.key === 'Enter') event.currentTarget.blur();
+                              if (event.key === 'Escape') {
+                                cancelRef.current = true;
+                                setEdit(null);
+                              }
+                            }}
+                          />
+                        )
+                      ) : field.key === 'color' ? (
+                        <span className="color-chip" title={row.color}>
+                          <span className="color-swatch" style={{ background: row.color || 'transparent' }} />
+                          <span>{row.color}</span>
+                        </span>
+                      ) : field.key === 'type' ? (
+                        <span className={`type-badge ${typeKind(row.type)}`}>{row.type}</span>
+                      ) : (
+                        row[field.key]
+                      )}
+                    </td>
+                  );
+                })}
+                <td>
+                  <button
+                    type="button"
+                    className="btn icon"
+                    aria-label={textOf('ideogram.remove-row', 'Remove')}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      removeRow(index);
+                    }}
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

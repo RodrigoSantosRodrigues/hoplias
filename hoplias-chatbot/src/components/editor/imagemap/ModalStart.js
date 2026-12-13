@@ -5,14 +5,12 @@ import { Button, Form, FormGroup, Label, Row, Col, Input } from 'reactstrap';
 import Select from 'react-select';
 import Switch from 'rc-switch';
 
-import Tags from '../../../containers/pages/Tags';
 import CustomSelectInput from '../../../components/common/CustomSelectInput';
 import { NotificationManager } from '../../../components/common/react-notifications';
 import IntlMessages from '../../../helpers/IntlMessages';
 import { injectIntl, useIntl } from 'react-intl';
 import AddressForm from '../../forms/AddressForm';
 import { create, getBySearch } from '../../../services/folder-service';
-import createTag from '../../../services/tag-service';
 import {
   create as createAddress,
   createGroup,
@@ -129,26 +127,25 @@ const ModalStart = (props) => {
         dispatch({ type: 'UPDATE_TAGS', tags: tags });
       }, [tags]);
 
-      useEffect(() => {
-        async function fetchTags() {
-          setLoadingTags(true);
-          createTag({ name: state.name, description: state.description })
-            .then((res) => {
-              return res.data;
-            })
-            .then((data) => {
-              setTags(data.data);
-              dispatch({ type: 'UPDATE_TAGS', tags: data.data });
-              setLoadingTags(false);
-            })
-            .catch((error) => {
-              setLoadingTags(false);
-            });
-        }
-        if (state.name && state.description && eventBlurDescription) {
-          fetchTags();
-        }
-      }, [state.name, state.description, eventBlurDescription]);
+      // Tags are not used for now.
+      // useEffect(() => {
+      //   async function fetchTags() {
+      //     setLoadingTags(true);
+      //     createTag({ name: state.name, description: state.description })
+      //       .then((res) => res.data)
+      //       .then((data) => {
+      //         setTags(data.data);
+      //         dispatch({ type: 'UPDATE_TAGS', tags: data.data });
+      //         setLoadingTags(false);
+      //       })
+      //       .catch(() => {
+      //         setLoadingTags(false);
+      //       });
+      //   }
+      //   if (state.name && state.description && eventBlurDescription) {
+      //     fetchTags();
+      //   }
+      // }, [state.name, state.description, eventBlurDescription]);
 
       useEffect(() => {
         async function fetchData() {
@@ -356,6 +353,7 @@ const ModalStart = (props) => {
                   onBlur={() => setEventBlurDescription(true)}
                   onFocus={() => setEventBlurDescription(false)}
               />
+              {/* Tags are not used for now.
               <Label className="mt-4">
                   <IntlMessages id="todo.category-tags" />
               </Label>
@@ -370,6 +368,7 @@ const ModalStart = (props) => {
                   </div>
               )}
               {!loadingTags && <Tags tags={tags} setTags={setTags} /> }
+              */}
               <Label className="mt-4">
                 <IntlMessages id="kariotype.label-specie" />
               </Label>

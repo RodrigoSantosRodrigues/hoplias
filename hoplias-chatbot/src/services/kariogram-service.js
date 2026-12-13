@@ -8,7 +8,7 @@ async function ideogram(id, text_converted, handleLoadFalse, handleKarioplotIdeo
         },
       };
     
-      const selectedAccount = getSelectedAccount();
+      const selectedAccount = getSelectedAccount() || { type: 'default' };
       const payloadProperties = selectedAccount.type === 'team' ? { team_id: selectedAccount.id } : {};
 
     if (text_converted){

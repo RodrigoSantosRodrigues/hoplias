@@ -2218,4 +2218,38 @@ main:has(.editor-prototype) > .page {
   background: var(--editor-well);
 }
 
+body:has(.rde-main) .modal.rde-editor-modal .modal-content *:not(.anticon):not([class*="simple-icon"]):not([class*="glyph-icon"]) {
+  font-family: Geist, ui-sans-serif, system-ui, sans-serif !important;
+}
+
+body:has(.rde-main) .modal.rde-editor-modal .modal-title {
+  font-size: 1.125rem !important;
+  font-weight: 600 !important;
+  line-height: 1.75rem !important;
+  letter-spacing: -0.025em;
+}
+
+body:has(.rde-main) .modal.rde-editor-modal .modal-body,
+body:has(.rde-main) .modal.rde-editor-modal .modal-footer,
+body:has(.rde-main) .modal.rde-editor-modal label,
+body:has(.rde-main) .modal.rde-editor-modal .form-control,
+body:has(.rde-main) .modal.rde-editor-modal .custom-control-label,
+body:has(.rde-main) .modal.rde-editor-modal a,
+body:has(.rde-main) .modal.rde-editor-modal .MuiTypography-root {
+  font-size: 0.875rem !important;
+  line-height: 1.25rem !important;
+  font-weight: 400;
+}
+
+body:has(.rde-main) .modal.rde-editor-modal label {
+  font-weight: 500 !important;
+}
+
+body:has(.rde-main) .modal.rde-editor-modal .btn,
+body:has(.rde-main) .modal.rde-editor-modal button {
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+  line-height: 1.25rem !important;
+}
+
 

@@ -15,25 +15,33 @@ import {
   GlobeIcon,
   LockIcon,
 } from './icons';
+import { useIntl } from 'react-intl';
 import { useChatVisibility } from '@/hooks/use-chat-visibility';
+import { intlText } from '@/lib/intl-text';
 
 export type VisibilityType = 'private' | 'public';
 
 const visibilities: Array<{
   id: VisibilityType;
+  labelId: string;
   label: string;
+  detailId: string;
   description: string;
   icon: ReactNode;
 }> = [
   {
     id: 'private',
+    labelId: 'chat.visibility.private',
     label: 'Private',
+    detailId: 'chat.visibility.private-detail',
     description: 'Only you can access this chat',
     icon: <LockIcon />,
   },
   {
     id: 'public',
+    labelId: 'chat.visibility.public',
     label: 'Public',
+    detailId: 'chat.visibility.public-detail',
     description: 'Anyone with the link can access this chat',
     icon: <GlobeIcon />,
   },
@@ -48,6 +56,9 @@ export function VisibilitySelector({
   selectedVisibilityType: VisibilityType;
 } & React.ComponentProps<typeof Button>) {
   const [open, setOpen] = useState(false);
+  const intl = useIntl();
+  const text = (id: string, fallback: string) =>
+    intlText(intl.messages, id, fallback);
 
   const { visibilityType, setVisibilityType } = useChatVisibility({
     chatId,
@@ -74,7 +85,9 @@ export function VisibilitySelector({
           className="hidden md:flex md:px-2 md:h-[34px]"
         >
           {selectedVisibility?.icon}
-          {selectedVisibility?.label}
+          {selectedVisibility
+            ? text(selectedVisibility.labelId, selectedVisibility.label)
+            : null}
           <ChevronDownIcon />
         </Button>
       </DropdownMenuTrigger>
@@ -92,10 +105,10 @@ export function VisibilitySelector({
             data-active={visibility.id === visibilityType}
           >
             <div className="flex flex-col gap-1 items-start">
-              {visibility.label}
+              {text(visibility.labelId, visibility.label)}
               {visibility.description && (
                 <div className="text-xs text-muted-foreground">
-                  {visibility.description}
+                  {text(visibility.detailId, visibility.description)}
                 </div>
               )}
             </div>

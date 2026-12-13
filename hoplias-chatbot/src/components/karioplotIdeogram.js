@@ -13769,49 +13769,55 @@ import { isDarkTheme } from '../helpers/Utils';
 // }
 
 
+function fittedIdeogram(figure, width) {
+    const baseWidth = Number(figure.width) || width;
+    const baseHeight = Number(figure.height) || 500;
+    const height = Math.max(280, Math.min(560, Math.round(baseHeight * (width / baseWidth))));
+    return { ...figure, width, height };
+}
+
 const KarioplotIdeogram = (props) => {
     const plotRef = useRef(null);
     const plotId = "karioplot-ideogram-figure";
-    const [windowWidth, setWindowWidth] = useState(window.innerWidth);
-    const [plotGraph, setPlotGraph] = useState(props.karioplotIdeo);
+    const sourceRef = useRef(null);
+    const [plotGraph, setPlotGraph] = useState(null);
 
     useEffect(() => {
-        const handleResize = () => {
-            setWindowWidth(window.innerWidth);
+        const node = plotRef.current;
+        if (!node) return undefined;
+        let frame = 0;
+        const fit = () => {
+            const width = Math.floor(node.clientWidth);
+            if (!props.karioplotIdeo || width < 80) return;
+            setPlotGraph((current) => {
+                if (sourceRef.current === props.karioplotIdeo && current && Math.abs((current.width || 0) - width) < 4) {
+                    return current;
+                }
+                return fittedIdeogram(props.karioplotIdeo, width);
+            });
+            sourceRef.current = props.karioplotIdeo;
         };
-
-        window.addEventListener('resize', handleResize);
-
-        if (windowWidth < 2000) {
-            setPlotGraph({ ...plotGraph, width: 800 });
-        }
-
-        if (windowWidth < 1836) {
-            setPlotGraph({ ...plotGraph, width: 750 });
-        }
-
-        if (windowWidth < 1735) {
-            setPlotGraph({ ...plotGraph, width: 750 });
-        }
-
+        frame = window.requestAnimationFrame(fit);
+        const observer = new ResizeObserver(() => {
+            window.cancelAnimationFrame(frame);
+            frame = window.requestAnimationFrame(fit);
+        });
+        observer.observe(node);
         return () => {
-            window.removeEventListener('resize', handleResize);
+            window.cancelAnimationFrame(frame);
+            observer.disconnect();
         };
-    }, [window.innerWidth]);
-
-    useEffect(() => {
-        setPlotGraph(props.karioplotIdeo)
     }, [props.karioplotIdeo]);
 
 
     useEffect(() => {
         // Clear the plot area before drawing the new plot
         const plotContainer = document.getElementById(plotId);
+        if (!plotGraph) return;
         if (plotContainer) {
-            plotContainer.innerHTML = ''; // Clear previous plot
+            plotContainer.innerHTML = '';
         }
 
-        // Redraw the plot if windowWidth changes
         if (plotRef.current) {
             mpld3.draw_figure(plotId, plotGraph);
 
