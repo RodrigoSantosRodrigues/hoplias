@@ -453,7 +453,7 @@ services:
         NEXT_PUBLIC_API_SERVICE: http://localhost:8005/api/v1
         NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     ports:
-      - "3001:3001"
+      - "127.0.0.1:3001:3001"
     environment:
       POSTGRES_URL: postgres://hoplias:hoplias@hoplias-chatbot-postgres:5432/hoplias_chatbot
       AUTH_SECRET: ${AUTH_SECRET:-hoplias-chatbot-local-secret}
@@ -484,6 +484,9 @@ services:
       - ./config:/config
       - /etc/letsencrypt:/etc/letsencrypt:ro
       - /tmp/acme_challenge:/tmp/acme_challenge
+    depends_on:
+      - hoplias-chatbot
+      - hoplias-api-service
     restart: unless-stopped
     networks:
       - custom_network

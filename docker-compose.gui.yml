@@ -1,27 +1,67 @@
-# Public GUI proxy. API and MongoDB stay in the other compose files.
-# nginx-gui forwards the already published GUI and joins the network those
-# stacks already created (default project name: hoplias).
+# Local GUI. The chatbot is the interface. nginx-gui publishes it on 8080/8443
+# and forwards /api/ to hoplias-api-service. It does not bind port 3001.
 #
 #   docker compose -f docker-compose.gui.yml up -d --build
 
 services:
+  hoplias-chatbot-postgres:
+    container_name: hoplias-chatbot-postgres
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: hoplias
+      POSTGRES_PASSWORD: hoplias
+      POSTGRES_DB: hoplias_chatbot
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - custom_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hoplias -d hoplias_chatbot"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  hoplias-chatbot:
+    container_name: hoplias-chatbot
+    build:
+      context: ./hoplias-chatbot
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_SERVICE: http://localhost:8005/api/v1
+        NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    ports:
+      - "127.0.0.1:3001:3001"
+    environment:
+      POSTGRES_URL: postgres://hoplias:hoplias@hoplias-chatbot-postgres:5432/hoplias_chatbot
+      AUTH_SECRET: ${AUTH_SECRET:-hoplias-chatbot-local-secret}
+      JWT_SIGNATURE_TOKEN: ${JWT_SIGNATURE_TOKEN}
+      HOPLIAS_API_HOST: http://hoplias-api-service:8005/api/v1
+      NEXT_PUBLIC_API_SERVICE: http://localhost:8005/api/v1
+      NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      XAI_API_KEY: ${XAI_API_KEY:-${AI_GPT_API_KEY:-}}
+      AUTH_TRUST_HOST: "true"
+    depends_on:
+      hoplias-chatbot-postgres:
+        condition: service_healthy
+    networks:
+      - custom_network
+    restart: unless-stopped
+
   nginx-gui:
     container_name: nginx-gui
     build:
       context: .
       dockerfile: config/nginx-gui.Dockerfile
     ports:
-      - "127.0.0.1:3001:80"
       - "${GUI_PROXY_PORT:-8080}:80"
       - "${GUI_PROXY_SSL_PORT:-8443}:443"
     environment:
       - PUBLIC_DOMAIN=${PUBLIC_DOMAIN:-_}
-      - GUI_UPSTREAM_HOST=${GUI_UPSTREAM_HOST:-eloquent-monstera-5ebcf7.netlify.app}
-      - API_PUBLIC_HOST=${API_PUBLIC_HOST:-localhost}
-      - API_PUBLIC_PORT=${API_PUBLIC_PORT:-8005}
-      - API_PUBLIC_BASE_URL=${API_PUBLIC_BASE_URL:-}
     volumes:
       - ${LETSENCRYPT_DIR:-./config/letsencrypt}:/etc/letsencrypt:ro
+    depends_on:
+      - hoplias-chatbot
     networks:
       - custom_network
     restart: unless-stopped
@@ -30,3 +70,6 @@ networks:
   custom_network:
     external: true
     name: ${HOPLIAS_NETWORK:-hoplias_custom_network}
+
+volumes:
+  postgres_data:

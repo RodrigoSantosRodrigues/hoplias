@@ -20,7 +20,7 @@ function createWindow() {
 
   configureCache();
 
-  mainWindow.loadURL('https://eloquent-monstera-5ebcf7.netlify.app/user/login?client_mode=desktop'); // https://eloquent-monstera-5ebcf7.netlify.app?client_mode=desktop | http://localhost:3003/user/login?client_mode=desktop
+  mainWindow.loadURL('http://127.0.0.1:3001/user/login');
   
   mainWindow.webContents.on('did-finish-load', () => {
     mainWindow.show();
