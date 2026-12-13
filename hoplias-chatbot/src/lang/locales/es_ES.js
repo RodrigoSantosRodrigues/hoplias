@@ -17,8 +17,8 @@ module.exports = {
 
   'auth-desktop.start-button': 'Ir al escritorio',
   'dashboards.gogo': '',
-  'home.cnn': 'Redes Neuronales y Convolucionales',
-  'home.ml': 'Aprendizaje Automático',
+  'home.cnn': 'cariotipo',
+  'home.ml': 'Ideograma automático',
 
   'unauthorized.title': 'Acceso No Autorizado',
   'unauthorized.detail': 'No estás autorizado',

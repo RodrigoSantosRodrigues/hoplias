@@ -17,8 +17,8 @@ module.exports = {
 
   'auth-desktop.start-button': 'اذهب إلى سطح المكتب',
   'dashboards.gogo': 'التركيز',
-  'home.cnn': 'الشبكات العصبية والتلافيفية',
-  'home.ml': 'التعلم الآلي',
+  'home.cnn': 'النمط النووي',
+  'home.ml': 'إيديوغرام تلقائي',
 
   'unauthorized.title': 'وصول غير مصرح به',
   'unauthorized.detail': 'أنت غير مصرح لك',

@@ -17,8 +17,8 @@ module.exports = {
 
   'auth-desktop.start-button': 'Go to desktop',
   'dashboards.gogo': '',
-  'home.cnn': 'Neural and Convolutional Networks',
-  'home.ml': 'Machine Learning',
+  'home.cnn': 'karyotype',
+  'home.ml': 'Automatic Ideogram',
 
   'unauthorized.title': 'Unauthorized Access',
   'unauthorized.detail': 'You are not authorized',

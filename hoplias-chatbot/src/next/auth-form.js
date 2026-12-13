@@ -180,10 +180,10 @@ export default function AuthForm({ mode, initialCode = '' }) {
             <div className="relative z-10 flex h-full min-h-[280px] flex-col justify-end gap-3 bg-gradient-to-t from-black/70 to-transparent p-8 text-white">
               <div className="flex flex-wrap gap-2">
                 <span className="rounded-full bg-white/15 px-3 py-1 text-xs">
-                  {intl.messages['home.cnn'] || 'Neural and Convolutional Networks'}
+                  {intl.messages['home.cnn'] || 'karyotype'}
                 </span>
                 <span className="rounded-full bg-white/15 px-3 py-1 text-xs">
-                  {intl.messages['home.ml'] || 'Machine Learning'}
+                  {intl.messages['home.ml'] || 'Automatic Ideogram'}
                 </span>
               </div>
               <p className="text-sm leading-relaxed">

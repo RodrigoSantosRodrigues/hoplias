@@ -17,8 +17,8 @@ module.exports = {
 
   'auth-desktop.start-button': 'डेस्कटॉप पर जाएं',
   'dashboards.gogo': 'फोकस',
-  'home.cnn': 'न्यूरल और कनवॉल्यूशनल नेटवर्क्स',
-  'home.ml': 'मशीन लर्निंग',
+  'home.cnn': 'कैरियोटाइप',
+  'home.ml': 'स्वचालित आइडियोग्राम',
 
   'unauthorized.title': 'अनधिकृत पहुंच',
   'unauthorized.detail': 'आपको अधिकृत नहीं किया गया है',

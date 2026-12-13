@@ -17,8 +17,8 @@ module.exports = {
 
   'auth-desktop.start-button': 'ডেস্কটপে যান',
   'dashboards.gogo': 'ফোকাস',
-  'home.cnn': 'নিউরাল ও কনভোলিউশনাল নেটওয়ার্ক',
-  'home.ml': 'মেশিন লার্নিং',
+  'home.cnn': 'ক্যারিওটাইপ',
+  'home.ml': 'স্বয়ংক্রিয় আইডিওগ্রাম',
 
   'unauthorized.title': 'অননুমোদিত প্রবেশ',
   'unauthorized.detail': 'আপনি অননুমোদিত',

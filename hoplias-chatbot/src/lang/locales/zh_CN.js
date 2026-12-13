@@ -17,8 +17,8 @@ module.exports = {
 
   'auth-desktop.start-button': '前往桌面',
   'dashboards.gogo': '焦点',
-  'home.cnn': '神经网络与卷积网络',
-  'home.ml': '机器学习',
+  'home.cnn': '核型',
+  'home.ml': '自动染色体图',
 
   'unauthorized.title': '未经授权的访问',
   'unauthorized.detail': '您未被授权',
