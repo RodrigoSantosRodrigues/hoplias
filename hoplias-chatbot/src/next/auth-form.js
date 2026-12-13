@@ -14,8 +14,7 @@ import logoDark from '../assets/images/logo-new-white.png';
 import { login, loginGoogle, register, recoverEmail, recoverValidateCode, recoverPassword } from '../services/user-service';
 import { persistLogin } from './session';
 
-const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID
-  || '153216163963-s93iv7hudqoobm1q1t9t9eehhfe554nd.apps.googleusercontent.com';
+const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '';
 
 function messageFrom(error, fallback) {
   return error?.response?.data?.message || error?.message || fallback;
@@ -160,8 +159,7 @@ export default function AuthForm({ mode, initialCode = '' }) {
     reset: 'Choose a new password.',
   }[mode];
 
-  return (
-    <GoogleOAuthProvider clientId={googleClientId}>
+  const page = (
       <main className="auth-shell flex min-h-dvh items-center justify-center bg-background p-6 text-foreground">
         <section className="auth-card grid w-full max-w-4xl overflow-hidden md:grid-cols-2">
           <div className="relative min-h-[280px] overflow-hidden bg-zinc-950 md:h-full">
@@ -221,7 +219,7 @@ export default function AuthForm({ mode, initialCode = '' }) {
             {error && <p className="text-sm text-destructive">{error}</p>}
             {info && <p className="text-sm text-muted-foreground">{info}</p>}
             <Button type="submit" disabled={pending}>Continue</Button>
-            {mode === 'login' && (
+            {mode === 'login' && googleClientId && (
               <div>
                 <GoogleLogin
                   onSuccess={(response) => onGoogle(response.credential)}
@@ -239,6 +237,13 @@ export default function AuthForm({ mode, initialCode = '' }) {
           </form>
         </section>
       </main>
+  );
+
+  if (!googleClientId) return page;
+
+  return (
+    <GoogleOAuthProvider clientId={googleClientId}>
+      {page}
     </GoogleOAuthProvider>
   );
 }

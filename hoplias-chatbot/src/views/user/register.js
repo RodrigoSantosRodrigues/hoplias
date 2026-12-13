@@ -43,7 +43,8 @@ const LogoDiv = styled.img`
 
 function GoogleAuth({ loginUserGoogleAction, navigate }) {
   const query = new URLSearchParams(window.location.search);
-  const clientId = '153216163963-s93iv7hudqoobm1q1t9t9eehhfe554nd.apps.googleusercontent.com';
+  const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '';
+  if (!clientId) return null;
 
   const inviteId = query.get('invite') ? query.get('invite') : null;
 
